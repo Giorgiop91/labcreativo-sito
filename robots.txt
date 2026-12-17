@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /invia-modulo.php
+
+Sitemap: https://www.labcreativo.it/sitemap.xml

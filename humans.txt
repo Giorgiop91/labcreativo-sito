@@ -1,0 +1,12 @@
+/* TEAM */
+Progetto grafico, sviluppo e contenuti: Studio Creativo Roma
+Sito: https://studiocreativoroma.com
+Luogo: Roma, Italia
+
+/* CLIENTE */
+LabCreativo · Via Merulana 198, 00185 Roma · info@labcreativo.it
+
+/* SITO */
+Ultimo aggiornamento: 2026-12-16
+Lingua: italiano
+Tecnologia: HTML5, CSS3, JavaScript, PHP (invio moduli)

@@ -1,0 +1,147 @@
+/* LabCreativo – realizzato da Studio Creativo Roma (https://studiocreativoroma.com) */
+/* LabCreativo – interazioni condivise */
+(function(){
+  var WA='393881626760';
+  var preview=false; try{preview=window.self!==window.top}catch(e){preview=true}
+
+  // menu mobile
+  var bg=document.getElementById('burger'),mn=document.getElementById('menu');
+  if(bg){bg.addEventListener('click',function(){var o=mn.classList.toggle('open');bg.setAttribute('aria-expanded',o)});}
+  // contenuti a tempo
+  var oggi=new Date();oggi.setHours(0,0,0,0);
+  document.querySelectorAll('[data-until]').forEach(function(el){var p=el.dataset.until.split('-');if(oggi>new Date(+p[0],p[1]-1,+p[2]))el.hidden=true;});
+  var wl=document.querySelector('.ws-list');if(wl&&!wl.querySelector('.ws:not([hidden])')){var v=document.querySelector('.ws-vuoto');if(v)v.hidden=false;}
+  // nastro scorrevole
+  var tr=document.getElementById('track'); if(tr) tr.innerHTML+=tr.innerHTML;
+
+  // filtri (corsi e gallery)
+  document.querySelectorAll('[data-filter]').forEach(function(g){
+    var box=document.querySelector(g.dataset.filter),attr=g.dataset.attr,all=g.dataset.all,cnt=document.getElementById('gCount');
+    function apply(f){
+      g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.f===f)});
+      var n=0;[].forEach.call(box.children,function(el){var ok=f===all||el.dataset[attr]===f;el.hidden=!ok;if(ok)n++});
+      if(cnt) cnt.textContent=n+' foto';
+    }
+    g.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) apply(b.dataset.f)});
+    var h=(location.hash||'').slice(1); if(h && g.querySelector('[data-f="'+h+'"]')) apply(h);
+  });
+
+  // modulo prenotazione: turni e pacchetti in base al corso
+  function opt(v){var o=document.createElement('option');o.textContent=v;return o}
+  document.querySelectorAll('[data-booking]').forEach(function(f){
+    var c=f.querySelector('[data-corso]'),o=f.querySelector('[data-orario]'),p=f.querySelector('[data-pack]');
+    c.addEventListener('change',function(){
+      var x={s:[],p:[]}; try{x=JSON.parse(c.selectedOptions[0].dataset.x||'{}')}catch(e){}
+      o.innerHTML=''; (x.s||[]).forEach(function(s){o.appendChild(opt(s))}); o.appendChild(opt('Da concordare con la segreteria'));
+      p.innerHTML=''; p.appendChild(opt('Vorrei un consiglio')); (x.p||[]).forEach(function(s){p.appendChild(opt(s))});
+    });
+  });
+  document.querySelectorAll('[data-prova]').forEach(function(a){a.addEventListener('click',function(){
+    var s=document.querySelector('#prenota select[name=richiesta]'); if(s) s.value='Lezione di prova gratuita';
+  })});
+
+  // riepilogo per WhatsApp
+  function labelOf(el){var l=el.closest('label'); if(!l) return el.name; var t=l.childNodes[0]; return (t&&t.nodeType===3?t.textContent:el.name).replace('*','').trim()}
+  function riepilogo(f){
+    var tipo=(f.querySelector('[name=tipo]')||{}).value||'Richiesta';
+    var righe=['Buongiorno LabCreativo! '+tipo+' dal sito:',''];
+    [].forEach.call(f.elements,function(el){
+      if(!el.name||el.type==='hidden'||el.name==='website'||el.name==='privacy'||el.type==='submit') return;
+      if(el.type==='radio'&&!el.checked) return;
+      var v=(el.value||'').trim(); if(!v) return;
+      var lab=el.type==='radio'?'Modello cartolina':labelOf(el);
+      if(el.name==='importo'){lab='Quota';v='€ '+v;}
+      righe.push(lab+': '+v);
+    });
+    return righe.join('\n');
+  }
+  function avviso(f,txt){var m=f.querySelector('.ok-light'); if(m){m.textContent=txt; m.hidden=false}}
+  document.querySelectorAll('[data-form]').forEach(function(f){
+    f.addEventListener('submit',function(e){
+      var via=(e.submitter&&e.submitter.dataset.via)||'mail';
+      var mail=f.querySelector('[name=email]');
+      if(via==='wa'){
+        e.preventDefault();
+        var url='https://wa.me/'+WA+'?text='+encodeURIComponent(riepilogo(f));
+        var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
+        avviso(f,'Si apre WhatsApp con il riepilogo: controlla e premi Invia nella chat.');
+        return;
+      }
+      if(mail && !mail.value){ e.preventDefault(); mail.required=true; mail.reportValidity(); return; }
+      if(preview){ e.preventDefault(); avviso(f,'Anteprima: sul sito online il messaggio arriva direttamente a info@labcreativo.it.'); }
+    });
+  });
+
+  // gift card: anteprima e importi
+  var gf=document.querySelector('[data-gift]');
+  if(gf){
+    var img=document.getElementById('gPrevImg'),amt=document.getElementById('gPrevAmt'),to=document.getElementById('gPrevTo'),cr=document.getElementById('gPrevCorso');
+    var imp=gf.querySelector('[name=importo]');
+    var tabs=gf.querySelectorAll('[data-gtab]');
+    tabs.forEach(function(t){t.addEventListener('click',function(){
+      tabs.forEach(function(o){var on=o===t;o.setAttribute('aria-selected',on);document.getElementById(o.dataset.gtab).hidden=!on;});
+      var pan=document.getElementById(t.dataset.gtab);
+      if(!pan.querySelector('[name=modello_gift]:checked')){var r=pan.querySelector('[name=modello_gift]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}}
+    });});
+    function upd(){
+      var r=gf.querySelector('[name=modello_gift]:checked'); if(r) img.src=r.dataset.src;
+      amt.textContent='€ '+(imp.value||'—');
+      var d=gf.querySelector('[name=destinatario]').value.trim(); to.textContent=d?('per '+d):'per chi ami';
+      cr.textContent=gf.querySelector('[name=corso]').value;
+      gf.querySelectorAll('[data-amt]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.amt===imp.value)});
+      var lb=gf.querySelector('[data-libero]');if(lb)lb.setAttribute('aria-pressed',!gf.querySelector('[data-amt][aria-pressed=true]'));
+    }
+    var box=gf.querySelector('.importi'),sel=gf.querySelector('[name=corso]');
+    function importi(){
+      var o=sel.options[sel.selectedIndex],L=[];try{L=JSON.parse(o.dataset.amts||'[]')}catch(e){}
+      box.innerHTML=L.map(function(v){return '<button type="button" data-amt="'+v+'">€ '+v+'</button>'}).join('')+'<button type="button" data-libero>Importo libero</button>';
+      if(L.length&&L.indexOf(+imp.value)<0) imp.value=L[0];
+      if(!L.length){imp.value='';}
+      upd();
+    }
+    box.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-libero')){imp.value='';imp.focus();}else{imp.value=b.dataset.amt;}upd();});
+    sel.addEventListener('change',function(){var c=gf.querySelector('[name=modello_gift][data-corso="'+sel.value+'"]');var cur=gf.querySelector('[name=modello_gift]:checked');if(c&&(!cur||cur.dataset.corso))c.checked=true;importi();});
+    gf.querySelectorAll('[name=modello_gift][data-corso]').forEach(function(r){r.addEventListener('change',function(){if(r.checked){for(var i=0;i<sel.options.length;i++){if(sel.options[i].text===r.dataset.corso){sel.selectedIndex=i;importi();break;}}}})});
+    gf.addEventListener('input',upd); gf.addEventListener('change',upd);
+    importi();
+  }
+
+  // riquadro WhatsApp
+  var wb=document.getElementById('waBtn'),wx=document.getElementById('waBox');
+  if(wb&&wx){
+    function waSet(o){wx.hidden=!o;wb.setAttribute('aria-expanded',o);if(o)document.getElementById('waMsg').focus();}
+    wb.addEventListener('click',function(e){e.stopPropagation();waSet(wx.hidden)});
+    document.getElementById('waClose').addEventListener('click',function(){waSet(false)});
+    document.addEventListener('click',function(e){if(!wx.hidden&&!wx.contains(e.target))waSet(false)});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!wx.hidden)waSet(false)});
+    document.getElementById('waForm').addEventListener('submit',function(e){e.preventDefault();
+      var t=document.getElementById('waMsg').value.trim()||'Buongiorno LabCreativo!';
+      var a=document.createElement('a');a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();waSet(false);});
+  }
+
+  // finestra email
+  var md=document.getElementById('mailDlg');
+  document.querySelectorAll('[data-open-mail]').forEach(function(b){b.addEventListener('click',function(){md.showModal()})});
+  document.querySelectorAll('[data-close-mail]').forEach(function(b){b.addEventListener('click',function(){md.close()})});
+  if(md) md.addEventListener('click',function(e){if(e.target===md)md.close()});
+
+  // lightbox (foto e locandine)
+  var lb=document.getElementById('lb'); if(!lb) return;
+  var ph=document.getElementById('lbPh'),cap=document.getElementById('lbCap'),set=[],i=0;
+  function show(){var b=set[i];
+    ph.className='ph has-img'; ph.innerHTML='<img src="'+b.dataset.img+'" alt="">';
+    cap.textContent=b.dataset.cap+(set.length>1?'  ·  '+(i+1)+'/'+set.length:'');
+    document.getElementById('lbPrev').hidden=document.getElementById('lbNext').hidden=set.length<2;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-gallery] button[data-img]'); if(!b) return;
+    set=[].filter.call(b.closest('[data-gallery]').querySelectorAll('button[data-img]'),function(x){return !x.hidden});
+    i=set.indexOf(b); show(); lb.showModal();
+  });
+  document.getElementById('lbPrev').onclick=function(){i=(i-1+set.length)%set.length;show()};
+  document.getElementById('lbNext').onclick=function(){i=(i+1)%set.length;show()};
+  document.getElementById('lbClose').onclick=function(){lb.close()};
+  lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
+  lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')document.getElementById('lbPrev').click();if(e.key==='ArrowRight')document.getElementById('lbNext').click()});
+})();
