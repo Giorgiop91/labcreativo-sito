@@ -670,7 +670,7 @@ dialog.mail img{height:64px;width:auto}
 .waq-invia{margin-top:10px;width:100%;border:0;border-radius:999px;background:#25834F;color:#fff;font:inherit;font-weight:800;font-size:15px;padding:12px;cursor:pointer}
 .waq-invia:hover{filter:brightness(1.08)}
 .waq-alt{font-size:12.5px;margin:10px 0 0;color:var(--inchiostro);text-align:center}.waq-alt a{color:#1d6b40}
-@media (max-width:700px){.barra button{width:42px;height:42px}.waq{right:8px;left:8px;width:auto;bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:700px){.barra button,.barra a{width:42px;height:42px}.waq{right:8px;left:8px;width:auto;bottom:calc(170px + env(safe-area-inset-bottom,0px))}}
 .nav-gift{display:none;align-items:center;gap:6px;padding:8px 12px;white-space:nowrap;border-radius:999px;background:var(--fucsia);color:#fff!important;text-decoration:none;font-weight:800;font-size:13px;margin-left:auto}
 .nav-gift svg{width:17px;height:17px}
 @media (max-width:1120px){.nav-gift{display:inline-flex}.nav-gift[hidden]{display:none!important}}
