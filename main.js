@@ -4,6 +4,28 @@
   var WA='393881626760';
   var preview=false; try{preview=window.self!==window.top}catch(e){preview=true}
 
+  // codice della pagina per riconoscere da dove arrivano i messaggi WhatsApp (es. SITO-SARTORIA)
+  var PAG=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
+  var CODICE='SITO-'+(PAG==='index'?'HOME':PAG.toUpperCase());
+
+  // statistiche GoatCounter (labcreativo.goatcounter.com): visite e tocchi sui pulsanti, senza cookie.
+  // Non conta l'anteprima (github.io) né chi apre il sito con #interno (Giorgio e Annunziata).
+  var gcSkip=preview||/github\.io$/.test(location.hostname)||location.hostname==='localhost';
+  try{ if(/(^|[#&?])interno\b/.test(location.hash+location.search)){localStorage.setItem('skipgc','t');history.replaceState(null,'',location.pathname);} if(localStorage.getItem('skipgc')==='t') gcSkip=true; }catch(e){}
+  if(!gcSkip){var g=document.createElement('script');g.async=true;g.src='//gc.zgo.at/count.js';g.dataset.goatcounter='https://labcreativo.goatcounter.com/count';document.head.appendChild(g);}
+  function gc(n){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:n,title:n,event:true});}catch(e){}}
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a,button'); if(!a) return;
+    if(a.dataset.gc) return gc(a.dataset.gc);
+    var h=a.getAttribute('href')||'';
+    if(/eventbrite\./.test(h)) gc('workshop-prenota');
+    else if(/whatsapp\.com\/channel/.test(h)) gc('clic-canale');
+    else if(/wa\.me/.test(h)) gc(a.closest('.ws')?'workshop-whatsapp':'clic-whatsapp');
+    else if(/gift-card\.html/.test(h)) gc('clic-buono');
+    else if(a.hasAttribute('data-prova')) gc('clic-prova');
+    else if(/#orari$/.test(h)) gc('clic-orari');
+  },true);
+
   // menu mobile
   var bg=document.getElementById('burger'),mn=document.getElementById('menu');
   if(bg){bg.addEventListener('click',function(){var o=mn.classList.toggle('open');bg.setAttribute('aria-expanded',o)});}
@@ -53,6 +75,7 @@
       if(el.name==='importo'){lab='Quota';v='€ '+v;}
       righe.push(lab+': '+v);
     });
+    righe.push('','('+CODICE+')');
     return righe.join('\n');
   }
   function avviso(f,txt){var m=f.querySelector('.ok-light'); if(m){m.textContent=txt; m.hidden=false}}
@@ -62,6 +85,7 @@
       var mail=f.querySelector('[name=email]');
       if(via==='wa'){
         e.preventDefault();
+        gc('invio-'+((f.querySelector('[name=tipo]')||{}).value||'modulo').toLowerCase().replace(/[^a-z0-9]+/g,'-'));
         var url='https://wa.me/'+WA+'?text='+encodeURIComponent(riepilogo(f));
         var a=document.createElement('a'); a.href=url; a.target='_blank'; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove();
         avviso(f,'Si apre WhatsApp con il riepilogo: controlla e premi Invia nella chat.');
@@ -116,7 +140,7 @@
     document.addEventListener('click',function(e){if(!wx.hidden&&!wx.contains(e.target))waSet(false)});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!wx.hidden)waSet(false)});
     document.getElementById('waForm').addEventListener('submit',function(e){e.preventDefault();
-      var t=document.getElementById('waMsg').value.trim()||'Buongiorno LabCreativo!';
+      var t=(document.getElementById('waMsg').value.trim()||'Buongiorno LabCreativo!')+' ('+CODICE+')';gc('clic-whatsapp');
       var a=document.createElement('a');a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();waSet(false);});
   }
 
