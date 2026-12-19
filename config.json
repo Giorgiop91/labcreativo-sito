@@ -1,0 +1,14 @@
+{
+ "avviso": null,
+ "corsiOff": [],
+ "home": {
+  "sottotitolo": "",
+  "titolo": ""
+ },
+ "sezioni": {
+  "buono": true,
+  "canale": true,
+  "collabora": true,
+  "prova": true
+ }
+}

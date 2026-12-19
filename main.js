@@ -169,3 +169,41 @@
   lb.addEventListener('click',function(e){if(e.target===lb)lb.close()});
   lb.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')document.getElementById('lbPrev').click();if(e.key==='ArrowRight')document.getElementById('lbNext').click()});
 })();
+
+/* LabCreativo – pannello di controllo del Registro (config.json, aggiornato ogni notte):
+   sezioni accese/spente, corsi nascosti, avviso in evidenza, titolo e sottotitolo della home */
+(function(){
+  if(!window.fetch) return;
+  var pag=(location.pathname.split('/').pop()||'index.html');
+  function nascondi(el){ if(el){ el.hidden=true; el.style.display='none'; } }
+  function link(sel){ document.querySelectorAll(sel).forEach(function(a){ nascondi(a.closest('li')||a); }); }
+  function fascia(testo, href){
+    var d=document.createElement('div'); d.className='avviso-top'; d.setAttribute('role','status');
+    d.style.cssText='background:#3b2a20;color:#fff;padding:10px 16px;text-align:center;font-size:15px;line-height:1.45;position:relative;z-index:50';
+    var t=document.createElement(href?'a':'span'); t.textContent=testo;
+    if(href){ t.href=href; t.style.cssText='color:#fff;text-decoration:underline'; if(/^https:/.test(href)){ t.target='_blank'; t.rel='noopener'; } }
+    d.appendChild(t); document.body.insertBefore(d, document.body.firstChild);
+  }
+  function oggiISO(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  fetch('config.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(C){
+    if(!C) return;
+    var S=C.sezioni||{};
+    if(S.canale===false) link('a[href*="whatsapp.com/channel"]');
+    if(S.buono===false){ link('a[href="gift-card.html"],a[href^="gift-card.html#"]'); if(pag==='gift-card.html') fascia('Le Gift Card al momento non sono disponibili: scrivici su WhatsApp per informazioni.', ''); }
+    if(S.collabora===false){ nascondi(document.getElementById('collabora')); link('a[href$="#collabora"]'); }
+    if(S.prova===false){ document.querySelectorAll('option').forEach(function(o){ if(/prova gratuita/i.test(o.textContent)) o.remove(); }); document.querySelectorAll('[data-prova]').forEach(nascondi); }
+    (C.corsiOff||[]).forEach(function(c){
+      link('a[href="'+c.pagina+'"]');
+      document.querySelectorAll('select[data-corso] option').forEach(function(o){ if(o.value===c.voce) o.remove(); });
+      if(pag===c.pagina) fascia('Questo corso al momento non è attivo: guarda gli altri corsi del Lab.', 'corsi.html');
+    });
+    var A=C.avviso, oggi=oggiISO();
+    if(A && A.testo && (!A.dal || A.dal<=oggi) && (!A.fino || A.fino>=oggi)) fascia(A.testo, A.link||'');
+    var H=C.home||{};
+    if(pag==='index.html'){
+      var h1=document.querySelector('.hero h1'), sub=document.querySelector('.hero .lead.sub');
+      if(H.titolo && h1) h1.textContent=H.titolo;
+      if(H.sottotitolo && sub) sub.textContent=H.sottotitolo;
+    }
+  }).catch(function(){});
+})();

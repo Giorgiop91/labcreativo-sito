@@ -117,8 +117,9 @@ def main():
     FASCE_OFF.update(sito.get('fasceOff') or {})
 
     attivi = {}  # nome -> fasce
+    spenti = {n for n, v in (sito.get('corsi') or {}).items() if isinstance(v, dict) and v.get('on') is False}
     for c in corsi.get('lista', []):
-        if c.get('chiuso'):
+        if c.get('chiuso') or c.get('nome') in spenti:
             continue
         fa = fasce_attive(c, oggi)
         if fa:
@@ -403,6 +404,27 @@ def main():
         if s != o:
             open(p, 'w', encoding='utf-8').write(s)
             cambiate.append(f)
+    # pannello di controllo del Registro (Report -> Sito web): sezioni, corsi nascosti, avviso, testi della home.
+    # Lo legge main.js a ogni visita (config.json), cosi' non serve toccare le pagine.
+    def _testo(v, n):
+        return re.sub(r'\s+', ' ', str(v or '')).strip()[:n]
+    av = sito.get('avviso') or {}
+    link = _testo(av.get('link'), 300)
+    if link and not re.match(r'^(https://|[a-z0-9-]+\.html(#[\w-]+)?$)', link):
+        link = ''
+    hm = sito.get('home') or {}
+    cfg = {
+        'sezioni': {k: v is not False for k, v in (sito.get('sezioni') or {}).items()},
+        'corsiOff': [{'pagina': CORSI[n][0], 'voce': CORSI[n][1]} for n in sorted(spenti) if n in CORSI],
+        'avviso': {'testo': _testo(av.get('testo'), 220), 'link': link, 'dal': _testo(av.get('dal'), 10), 'fino': _testo(av.get('fino'), 10)} if av.get('on') and _testo(av.get('testo'), 220) else None,
+        'home': {'titolo': _testo(hm.get('titolo'), 90), 'sottotitolo': _testo(hm.get('sottotitolo'), 400)},
+    }
+    pc = os.path.join(cart, 'config.json')
+    nuovo_cfg = json.dumps(cfg, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
+    vecchio_cfg = open(pc, encoding='utf-8').read() if os.path.exists(pc) else ''
+    if nuovo_cfg != vecchio_cfg:
+        open(pc, 'w', encoding='utf-8').write(nuovo_cfg)
+        cambiate.append('config.json')
     print(json.dumps({'cambiate': cambiate, 'corsi': {k: len(v) for k, v in attivi.items()}, 'workshop': [w['nome'] for w in wss]}, ensure_ascii=False))
 
 
