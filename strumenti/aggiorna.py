@@ -108,6 +108,55 @@ def sostituisci(s, pat, nuovo, flags=re.S):
     return re.sub(pat, lambda m: nuovo, s, flags=flags)
 
 
+
+# ---------- listino prezzi (Registro -> Note -> Listino prezzi, copiato in config/sito.listino) ----------
+def _eur(v):
+    v = float(v or 0)
+    return (f"{v:.2f}".replace('.', ',') if v != int(v) else str(int(v))) + ' €'
+
+
+def _voce_txt(v):
+    t = (v.get('voce') or '').strip()
+    n = (v.get('nota') or '').strip()
+    return t + (', ' + n if n and n.lower() != 'gratuita' else '')
+
+
+def _voce_prezzo(v):
+    p = float(v.get('prezzo') or 0)
+    return 'gratuita' if p <= 0 else _eur(p)
+
+
+def listino_html(voci):
+    return '<div class="listino">' + ''.join(
+        f'<div><span>{esc(_voce_txt(v))}</span><b>{esc(_voce_prezzo(v))}</b></div>' for v in voci) + '</div>'
+
+
+def listino_mappa(vecchio_html, voci):
+    """prezzi vecchi -> nuovi, abbinando le voci per testo (o per posizione se il testo e' cambiato);
+    un prezzo vecchio che porterebbe a due prezzi nuovi diversi non si tocca"""
+    old = [(html.unescape(re.sub(r'<[^>]+>', '', a)).strip(), html.unescape(re.sub(r'<[^>]+>', '', b)).strip())
+           for a, b in re.findall(r'<div><span>(.*?)</span><b>(.*?)</b></div>', vecchio_html, re.S)]
+    nuovi = [(_voce_txt(v), _voce_prezzo(v)) for v in voci]
+    coppie = []
+    testi = {t: pz for t, pz in nuovi}
+    for i, (t, pz) in enumerate(old):
+        if t in testi:
+            coppie.append((pz, testi[t]))
+        elif i < len(nuovi) and len(old) == len(nuovi):
+            coppie.append((pz, nuovi[i][1]))
+    m = {}
+    for a, b in coppie:
+        if a == b or 'gratuit' in a or 'gratuit' in b:
+            continue
+        m.setdefault(a, set()).add(b)
+    return {a: list(b)[0] for a, b in m.items() if len(b) == 1}
+
+
+def applica_mappa(testo, mappa):
+    if not mappa:
+        return testo
+    return re.sub(r'(\d+(?:,\d+)?) €', lambda m: mappa.get(m.group(0), m.group(0)), testo)
+
 def main():
     cart, fc, fw, fs = sys.argv[1:5]
     oggi = d(sys.argv[5]) if len(sys.argv) > 5 else dt.date.today()
@@ -296,6 +345,23 @@ def main():
     def _anc(w):
         return anc.get(w['id'], w['id'])
 
+    # listino: per ogni pagina di corso le voci nuove e i prezzi vecchi -> nuovi (per riquadro prezzo e schede)
+    LST = {}
+    for nome, c in ((sito.get('listino') or {}).get('corsi') or {}).items():
+        if nome not in CORSI or not isinstance(c, dict):
+            continue
+        voci = [v for v in (c.get('voci') or []) if isinstance(v, dict) and (v.get('voce') or '').strip()]
+        if not voci:
+            continue
+        pg = os.path.join(cart, CORSI[nome][0])
+        vecchio = ''
+        if os.path.exists(pg):
+            mm = re.search(r'<div class="listino">.*?</div></div>', open(pg, encoding='utf-8').read(), re.S)
+            vecchio = mm.group(0) if mm else ''
+        prezzi = sorted({float(v.get('prezzo') or 0) for v in voci if float(v.get('prezzo') or 0) > 0})
+        LST[CORSI[nome][0]] = {'voci': voci, 'mappa': listino_mappa(vecchio, voci), 'voce': CORSI[nome][1],
+                               'amts': [int(x) if x == int(x) else x for x in prezzi[:4]]}
+
     cambiate = []
     for f in sorted(os.listdir(cart)):
         if not f.endswith('.html'):
@@ -303,6 +369,20 @@ def main():
         p = os.path.join(cart, f)
         s = open(p, encoding='utf-8').read()
         o = s
+        # listino prezzi della pagina del corso e riquadro "riservati ora il tuo posto"
+        if f in LST:
+            L = LST[f]
+            s = sostituisci(s, r'<div class="listino">.*?</div></div>', listino_html(L['voci']), flags=re.S)
+            s = re.sub(r'<div class="cifra">.*?</div>', lambda m: applica_mappa(m.group(0), L['mappa']), s, count=1, flags=re.S)
+        # schede dei corsi (prezzo piccolo) in tutte le pagine
+        for pgc, L in LST.items():
+            s = re.sub(r'(<a class="card-c" href="' + re.escape(pgc) + r'"[^>]*>.*?<span class="prezzo-mini">)(.*?)(</span>)',
+                       lambda m: m.group(1) + applica_mappa(m.group(2), L['mappa']) + m.group(3), s, flags=re.S)
+        # gift card: importi proposti per corso
+        if f == 'gift-card.html':
+            for pgc, L in LST.items():
+                s = re.sub(r"(<option data-amts=')[^']*('>" + re.escape(L['voce']) + r")",
+                           lambda m: m.group(1) + json.dumps(L['amts']) + m.group(2), s)
         # orario settimanale
         if '<div class="settimana">' in s:
             s = sostituisci(s, r'<div class="settimana">.*?</table></div>', settimana())
