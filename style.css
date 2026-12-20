@@ -1051,3 +1051,7 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .sec-foto .cosa-c{background:rgba(255,253,249,.94);border-color:transparent;box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
 .sec-foto .trova-box{background:rgba(248,241,231,.95);box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){.bg-car img.on{animation:none}}
+/* apertura: due tasti pieni */
+.hero-foto .btn.regala{background:linear-gradient(180deg,#A8323F,#8C1D2E);box-shadow:0 5px 0 #5E111D,0 12px 22px -12px rgba(60,10,18,.7);color:#fff}
+.hero-foto .motto-script{margin-bottom:4px}
+.hero-foto .ctas{margin-top:26px}
