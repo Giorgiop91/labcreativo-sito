@@ -995,3 +995,16 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .wc-b .btn{padding:10px 18px;font-size:14px}
 .wc-dett{font-size:13px;font-weight:700;color:var(--inchiostro)}
 @media (max-width:620px){.wc-r{grid-template-columns:60px 1fr}.wc-b{grid-column:1/-1;grid-auto-flow:column;justify-content:space-between;align-items:center}}
+/* calendario più compatto su telefono */
+@media (max-width:760px){
+  .cal{margin-top:16px}
+  .cal-tabs{gap:3px;padding-block:4px}
+  .cal-tabs button{padding:4px 0;border-radius:10px;font-size:11px}
+  .cal-tabs button b{font-size:16px}
+  .cal-body{height:calc(var(--ore) * 38px);grid-template-columns:36px 1fr}
+  .cal-ore span{font-size:10px}
+  .cal-ev{padding:4px 7px;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+  .cal-ev::before{inset:1px;border-radius:6px}
+  .cal-ev b{font-size:13px}.cal-ev span{font-size:12px;margin-top:0}.cal-ev small{font-size:10px;width:100%}
+  .cal-nota{font-size:13px;margin-top:8px}
+}
