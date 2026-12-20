@@ -1077,3 +1077,5 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .cal-ev::before{left:auto;right:12px;top:-2px}
 .hero-foto .eyebrow{white-space:nowrap}
 @media (max-width:700px){.hero-foto .eyebrow{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:.12em;gap:8px}.hero-foto .eyebrow::before{width:22px}}
+.hero-foto .fatti{flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:700px){.hero-foto .fatti{font-size:clamp(11.5px,3.5vw,14px);gap:12px}}
