@@ -1008,3 +1008,5 @@ html.ha-cq .c-body .prose{margin-top:0!important}
   .cal-ev b{font-size:13px}.cal-ev span{font-size:12px;margin-top:0}.cal-ev small{font-size:10px;width:100%}
   .cal-nota{font-size:13px;margin-top:8px}
 }
+.cal-body{box-sizing:content-box;padding-top:14px}
+.cal-ore span{line-height:1}
