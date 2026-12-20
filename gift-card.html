@@ -77,7 +77,7 @@
   <div class="wrap">
     <span class="eyebrow">Crea la tua Gift Card</span>
     <h2 class="h-sec" style="margin-top:16px">Scegli, personalizza, <em>regala</em></h2>
-    <p class="lead" style="margin-top:16px">Compila il modulo e premi “Invia su WhatsApp”: si apre la chat con la richiesta già scritta. Il Lab ti conferma corso, importo, validità, pagamento e consegna. Nessun pagamento sul sito.</p>
+    <p class="lead" style="margin-top:16px">Scegli il modello, l'importo e la dedica: accanto vedi subito la tua Gift Card. Poi premi “Invia su WhatsApp”: si apre la chat con la richiesta già scritta e il Lab ti conferma il pagamento. Nessun pagamento sul sito.</p>
     <div class="gift-layout" style="margin-top:32px">
       <form class="form-light" data-form data-gift action="#" style="margin-top:0;max-width:none">
         <input type="hidden" name="tipo" value="Richiesta Gift Card">
@@ -95,12 +95,13 @@
           <label for="g-ded">Dedica<textarea id="g-ded" name="dedica" rows="3" placeholder="Una dedica speciale…"></textarea></label>
           <div class="r"><label for="g-tel">Il tuo telefono<input id="g-tel" name="telefono" type="tel"></label><label for="g-cons">Consegna<select id="g-cons" name="consegna"><option>Da concordare</option><option>Digitale, inviata dal Lab</option><option>Ritiro presso LabCreativo</option></select></label></div></fieldset>
         <div class="azioni"><button class="btn wa" type="submit" data-via="wa">Invia richiesta su WhatsApp ↗</button></div>
-        <p class="nota">Nessun PDF da scaricare e nessun pagamento online: importo, conferma e pagamento si concordano con LabCreativo.</p>
+        <p class="nota">Quello che vedi è l'anteprima. Dopo il pagamento (PayPal o bonifico) LabCreativo ti manda la Gift Card definitiva con il suo codice: come immagine e come link con la busta da aprire, da girare a chi la riceve. Si usa in un'unica soluzione entro 12 mesi.</p>
         <p class="ok-light" hidden></p>
       </form>
       <aside class="gift-prev" aria-live="polite">
         <span class="mano" style="font-size:22px;color:var(--rosa)">la tua Gift Card</span>
-        <div class="imgw"><img id="gPrevImg" src="img/gift-card/gift-card-corso-sartoria.jpg" alt="Anteprima del modello scelto"></div>
+        <div class="imgw"><img id="gPrevImg" src="img/gift-card/gift-card-corso-sartoria.jpg" alt="Anteprima della Gift Card con la dedica"></div>
+        <a class="btn" id="gPrevBig" href="regalo.html" target="_blank" rel="noopener" style="justify-self:start">Vedi l'anteprima grande ↗</a>
         <div class="amt" id="gPrevAmt">€ 85</div>
         <div class="to" id="gPrevTo">per chi ami</div>
         <div id="gPrevCorso" style="font-size:14px;opacity:.8">Sartoria e Moda</div>
@@ -164,6 +165,7 @@
   <div class="ph" id="lbPh"></div>
   <div class="bar"><p id="lbCap"></p><div><button class="nv" id="lbPrev" aria-label="Precedente">←</button><button class="nv" id="lbNext" aria-label="Successiva">→</button><button class="nv" id="lbClose" aria-label="Chiudi">×</button></div></div>
 </dialog>
+<script src="gift.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

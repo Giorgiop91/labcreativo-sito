@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hai ricevuto una Gift Card | LabCreativo</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Una Gift Card di LabCreativo, il laboratorio di corsi creativi in Via Merulana 198 a Roma.">
+<meta property="og:title" content="🎁 Hai ricevuto una Gift Card di LabCreativo">
+<meta property="og:description" content="Apri la busta: dentro c'è un regalo creativo per te.">
+<meta property="og:image" content="https://www.labcreativo.it/img/gift-card/gift-card-modello-03.jpg">
+<link rel="icon" href="img/logo-monogramma.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=Great+Vibes&display=swap">
+<style>
+/* Pagina regalo: la busta si apre, esce la cartolina, si gira per leggere la dedica */
+:root{--panna:#FFFDF9;--carta:#F8F1E7;--rubino:#8C1D2E;--rubino-d:#5E111D;--oro:#D6B270;--nero:#23201D;--inchiostro:#4A443E}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:16px/1.5 Manrope,system-ui,sans-serif;color:var(--panna);background:radial-gradient(120% 80% at 50% 0%,#9b2436 0%,#6b1421 55%,#3e0a12 100%) fixed;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:28px 18px calc(28px + env(safe-area-inset-bottom));overflow-x:hidden}
+.top{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--panna);opacity:.9}
+.top img{width:34px;filter:brightness(0) invert(1)}
+.top b{letter-spacing:.22em;font-size:13px}
+.banner{margin-top:14px;background:rgba(255,255,255,.12);border:1px dashed rgba(255,255,255,.45);padding:8px 14px;border-radius:10px;font-size:13px;text-align:center;max-width:460px}
+h1{font:400 clamp(30px,7vw,44px)/1.1 "DM Serif Display",Georgia,serif;margin:22px 0 4px;text-align:center}
+h1 em{font-family:"Great Vibes",cursive;font-style:normal;color:var(--oro);font-size:1.25em}
+.sub{margin:0 0 18px;opacity:.85;text-align:center;font-family:Caveat,cursive;font-size:24px}
+.stage{position:relative;width:min(92vw,400px);aspect-ratio:3/4.3;perspective:1400px;margin-top:8px}
+
+/* busta: retro, cartolina, davanti e linguetta sono livelli separati, così la cartolina sta dentro la busta */
+.ep{position:absolute;left:0;right:0;bottom:0;height:60%;transition:transform .9s cubic-bezier(.6,0,.3,1),opacity .6s ease .5s}
+.e-back{background:#e6d6bb;border-radius:10px;z-index:1;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+.e-front{z-index:3;border-radius:10px;overflow:hidden;cursor:pointer}
+.e-front::before{content:"";position:absolute;inset:0;background:#f4e9d7;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.e-front::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49.5%,rgba(0,0,0,.06) 50%,transparent 51%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 49.5%,rgba(0,0,0,.06) 50%,transparent 51%) right/50% 100% no-repeat}
+.e-flap{z-index:4;height:60%;bottom:auto;top:40%;transform-origin:top;transition:transform .8s ease,z-index 0s .4s,opacity .6s ease .5s}
+.e-flap::before{content:"";position:absolute;left:0;right:0;top:0;height:52%;background:#eadbc1;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:10px 10px 0 0;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15))}
+.seal{position:absolute;left:50%;top:calc(40% + 60%*.52);transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b8323f,#7a1420 70%);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 -3px 6px rgba(0,0,0,.25);display:grid;place-items:center;z-index:5;transition:opacity .3s;pointer-events:none}
+.seal img{width:38px;filter:brightness(0) invert(1);opacity:.85}
+.e-to{position:absolute;left:0;right:0;bottom:9%;text-align:center;z-index:5;color:var(--rubino-d);font-family:Caveat,cursive;font-size:clamp(24px,6vw,30px);font-weight:700;pointer-events:none;transition:opacity .3s}
+.tap{position:absolute;left:0;right:0;bottom:-40px;text-align:center;font-size:14px;letter-spacing:.06em;opacity:.85;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+/* cartolina */
+.card{position:absolute;left:7%;right:7%;top:43%;aspect-ratio:3/4;transform-style:preserve-3d;transform-origin:50% 0;transform:scale(.68);transition:transform .9s cubic-bezier(.4,0,.2,1),top 1s cubic-bezier(.4,0,.2,1);z-index:2;cursor:pointer}
+.card .f{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;overflow:hidden;box-shadow:0 20px 40px rgba(0,0,0,.45);background:var(--carta)}
+.card .f img,.card .f canvas{width:100%;height:100%;object-fit:cover;display:block}
+.card .f img{transform:scale(1.07)}
+.card .r{transform:rotateY(180deg)}
+.stage.aperta .e-flap{transform:rotateX(180deg);z-index:0}
+.stage.aperta .seal,.stage.aperta .e-to{opacity:0}
+.stage.aperta .tap{display:none}
+.stage.fuori .card{top:0;transform:scale(1);z-index:6}
+.stage.fuori .ep{transform:translateY(130%);opacity:0;pointer-events:none}
+.stage.girata .card{transform:scale(1) rotateY(180deg)}
+.hint{margin-top:14px;font-size:14px;opacity:0;transition:opacity .5s 1.6s;text-align:center}
+.stage.fuori ~ .hint{opacity:.85}
+
+.info{margin-top:18px;text-align:center;max-width:460px;opacity:0;transform:translateY(10px);transition:all .6s ease 1.8s}
+.info.on{opacity:1;transform:none}
+.val{font:400 clamp(22px,5vw,28px)/1.2 "DM Serif Display",Georgia,serif}
+.det{font-size:14px;opacity:.85;margin-top:6px}
+.code{display:inline-block;margin-top:10px;padding:6px 14px;border:1.5px solid var(--oro);border-radius:999px;letter-spacing:.14em;font-weight:700;color:var(--oro)}
+.azioni{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.btn{appearance:none;border:0;border-radius:999px;padding:13px 20px;font:700 15px Manrope,sans-serif;text-decoration:none;cursor:pointer;background:var(--panna);color:var(--rubino-d)}
+.btn.g{background:transparent;color:var(--panna);border:1.5px solid rgba(255,255,255,.6)}
+.foot{margin-top:auto;padding-top:34px;font-size:12px;opacity:.7;text-align:center}
+.foot a{color:inherit}
+.vuoto{max-width:420px;text-align:center;margin-top:40px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="top" href="index.html"><img src="img/logo-monogramma.png" alt=""><b>LABCREATIVO</b></a>
+<div class="banner" id="banner" hidden>Anteprima: la Gift Card diventa valida dopo la conferma e il pagamento a LabCreativo, che ti manda la versione definitiva con il codice.</div>
+
+<main id="app" style="display:flex;flex-direction:column;align-items:center;width:100%">
+  <h1>Una Gift Card <em id="perChi">per te</em></h1>
+  <p class="sub" id="daChi">un regalo creativo</p>
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Apri la busta">
+    <div class="ep e-back"></div>
+    <div class="card" id="card" aria-label="Gift Card: tocca per girarla">
+      <div class="f"><img id="fronte" alt="Fronte della Gift Card"></div>
+      <div class="f r" id="retro"></div>
+    </div>
+    <div class="ep e-front"></div>
+    <div class="ep e-flap"></div>
+    <div class="seal"><img src="img/logo-monogramma.png" alt=""></div>
+    <div class="e-to" id="envTo"></div>
+    <div class="tap">Tocca la busta per aprirla</div>
+  </div>
+  <p class="hint" id="hint">Tocca la cartolina per leggere la dedica</p>
+  <div class="info" id="info">
+    <div class="val" id="val"></div>
+    <div class="det" id="det"></div>
+    <div id="codeBox"></div>
+    <div class="azioni">
+      <a class="btn" id="prenota" target="_blank" rel="noopener">Prenota su WhatsApp ↗</a>
+      <button class="btn g" type="button" id="scarica">Scarica l'immagine</button>
+    </div>
+  </div>
+</main>
+
+<p class="foot">LabCreativo · Via Merulana 198, Roma · Metro A Vittorio Emanuele<br>WhatsApp 388 162 6760 · <a href="corsi.html">Scopri i corsi</a></p>
+
+<script src="gift.js"></script>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), G = window.LCGift;
+  var p = q.get('g') ? G.dec(q.get('g')) : q.get('p') ? G.dec(q.get('p')) : null;
+  var anteprima = !p || !p.k;
+  if(!p){
+    document.getElementById('app').innerHTML = '<div class="vuoto"><h1>Gift Card</h1><p>Questo link non contiene una Gift Card. Se l\'hai ricevuta da qualcuno, chiedigli di mandartela di nuovo, oppure crea la tua.</p><div class="azioni"><a class="btn" href="gift-card.html">Crea una Gift Card</a></div></div>';
+    return;
+  }
+  if(anteprima) document.getElementById('banner').hidden = false;
+  var nomeA = (p.a||'').trim(), nomeD = (p.d||'').trim();
+  document.getElementById('perChi').textContent = nomeA ? 'per ' + nomeA : 'per te';
+  document.getElementById('daChi').textContent = nomeD ? 'da parte di ' + nomeD : 'un regalo creativo';
+  document.getElementById('envTo').textContent = nomeA ? 'Per ' + nomeA : 'Per te';
+  document.title = (nomeA ? 'Una Gift Card per ' + nomeA : 'Hai ricevuto una Gift Card') + ' | LabCreativo';
+
+  var fronte = document.getElementById('fronte'), card = document.getElementById('card');
+  fronte.onload = function(){ card.style.aspectRatio = fronte.naturalWidth + '/' + fronte.naturalHeight; };
+  fronte.src = G.img(p.m || 'gift-card-modello-03.jpg');
+  G.dedica(p).then(function(cv){
+    if(anteprima){ var x = cv.getContext('2d'); x.save(); x.translate(cv.width/2, cv.height/2); x.rotate(-Math.PI/7); x.font = '600 110px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(140,29,46,.18)'; x.fillText('ANTEPRIMA', 0, 0); x.restore(); }
+    document.getElementById('retro').appendChild(cv);
+  });
+
+  document.getElementById('val').textContent = 'Valore ' + G.eur(p.i) + ' · ' + G.perCosa(p.c);
+  document.getElementById('det').textContent = p.k ? ('Da usare in un\'unica soluzione' + (p.s ? ' entro il ' + G.dataIt(p.s) : '') + '. Per prenotare, scrivi a LabCreativo e indica il codice.') : 'Valida 12 mesi dall\'emissione, in un\'unica soluzione.';
+  if(p.k) document.getElementById('codeBox').innerHTML = '<span class="code">' + p.k.replace(/[<>&"]/g,'') + '</span>';
+  var msg = p.k ? 'Buongiorno LabCreativo! Ho ricevuto una Gift Card (codice ' + p.k + ') e vorrei prenotare.' : 'Buongiorno LabCreativo! Vorrei informazioni sulla Gift Card.';
+  document.getElementById('prenota').href = 'https://wa.me/393881626760?text=' + encodeURIComponent(msg + ' (SITO-REGALO)');
+
+  var stage = document.getElementById('stage');
+  function apri(){
+    if(stage.classList.contains('aperta')) return;
+    stage.classList.add('aperta');
+    setTimeout(function(){ stage.classList.add('fuori'); document.getElementById('info').classList.add('on'); stage.setAttribute('aria-label','Gift Card'); }, 800);
+  }
+  stage.addEventListener('click', function(e){
+    if(!stage.classList.contains('fuori')) return apri();
+    if(card.contains(e.target)) stage.classList.toggle('girata');
+  });
+  stage.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); stage.click(); } });
+
+  document.getElementById('scarica').addEventListener('click', function(){
+    var b = this; b.disabled = true; b.textContent = 'Preparo l\'immagine…';
+    G.cartolina(p, {anteprima: anteprima}).then(function(cv){
+      var nome = 'Gift Card LabCreativo' + (nomeA ? ' ' + nomeA.replace(/[^\wÀ-ÿ ]/g,'') : '') + (anteprima ? ' anteprima' : '') + '.jpg';
+      cv.toBlob(function(bl){
+        var f = new File([bl], nome, {type:'image/jpeg'});
+        if(navigator.canShare && navigator.canShare({files:[f]}) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
+          navigator.share({files:[f], title:'Gift Card LabCreativo'}).catch(function(){});
+        } else {
+          var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+        }
+        b.disabled = false; b.textContent = 'Scarica l\'immagine';
+      }, 'image/jpeg', .92);
+    }).catch(function(){ b.disabled = false; b.textContent = 'Scarica l\'immagine'; });
+  });
+})();
+</script>
+</body>
+</html>

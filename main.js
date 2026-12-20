@@ -75,6 +75,7 @@
       if(el.name==='importo'){lab='Quota';v='€ '+v;}
       righe.push(lab+': '+v);
     });
+    if(f._pacchetto&&window.LCGift) righe.push('','Anteprima della Gift Card: '+new URL('regalo.html?p='+window.LCGift.enc(f._pacchetto()),location.href).href);
     righe.push('','('+CODICE+')');
     return righe.join('\n');
   }
@@ -107,8 +108,19 @@
       var pan=document.getElementById(t.dataset.gtab);
       if(!pan.querySelector('[name=modello_gift]:checked')){var r=pan.querySelector('[name=modello_gift]');if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}}
     });});
+    function pacchetto(){
+      var r=gf.querySelector('[name=modello_gift]:checked'),v=function(n){var e=gf.querySelector('[name='+n+']');return e?e.value.trim():''};
+      return {m:r?r.dataset.src.split('/').pop():'',i:Number(v('importo'))||0,c:v('corso'),d:v('mittente'),a:v('destinatario'),t:v('dedica')};
+    }
+    gf._pacchetto=pacchetto;
+    var big=document.getElementById('gPrevBig'),tmr=null,giro=0;
+    function disegna(){
+      if(!window.LCGift) return; var p=pacchetto(); if(big) big.href='regalo.html?p='+window.LCGift.enc(p);
+      clearTimeout(tmr);
+      tmr=setTimeout(function(){var n=++giro;window.LCGift.cartolina(p,{anteprima:true}).then(function(cv){if(n===giro)img.src=cv.toDataURL('image/jpeg',.82);}).catch(function(){var r=gf.querySelector('[name=modello_gift]:checked');if(r)img.src=r.dataset.src;});},250);
+    }
     function upd(){
-      var r=gf.querySelector('[name=modello_gift]:checked'); if(r) img.src=r.dataset.src;
+      disegna();
       amt.textContent='€ '+(imp.value||'—');
       var d=gf.querySelector('[name=destinatario]').value.trim(); to.textContent=d?('per '+d):'per chi ami';
       cr.textContent=gf.querySelector('[name=corso]').value;
