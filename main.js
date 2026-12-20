@@ -79,6 +79,7 @@
     righe.push('','('+CODICE+')');
     return righe.join('\n');
   }
+  window.LCriepilogo=riepilogo;
   function avviso(f,txt){var m=f.querySelector('.ok-light'); if(m){m.textContent=txt; m.hidden=false}}
   document.querySelectorAll('[data-form]').forEach(function(f){
     f.addEventListener('submit',function(e){
