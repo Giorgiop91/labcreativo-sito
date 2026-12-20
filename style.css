@@ -1075,3 +1075,5 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .cal-ev b,.cal-ev span,.cal-ev small{position:relative;z-index:1}
 .cal-ev{padding-top:12px}
 .cal-ev::before{left:auto;right:12px;top:-2px}
+.hero-foto .eyebrow{white-space:nowrap}
+@media (max-width:700px){.hero-foto .eyebrow{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:.12em;gap:8px}.hero-foto .eyebrow::before{width:22px}}
