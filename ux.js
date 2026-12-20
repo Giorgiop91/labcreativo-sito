@@ -374,4 +374,16 @@
     if(tipo === 'chiama') gc('clic-chiama');
     gc('da-' + PAG.replace('.html', ''));
   }, true);
+
+  // ---------- apertura della home: foto vere del laboratorio che si alternano ----------
+  var hb = $('.hero-bg');
+  if(hb){
+    var ims = $$('img', hb), k = 0, ferma = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var carica = function(){ ims.forEach(function(i){ if(i.dataset.src){ i.src = i.dataset.src; i.removeAttribute('data-src'); } }); };
+    if(document.readyState === 'complete') setTimeout(carica, 600); else window.addEventListener('load', function(){ setTimeout(carica, 600); });
+    if(!ferma && ims.length > 1) setInterval(function(){
+      var n = (k + 1) % ims.length; if(!ims[n].complete || !ims[n].naturalWidth) return;
+      ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
+    }, 5500);
+  }
 })();
