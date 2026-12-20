@@ -1080,3 +1080,9 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .hero-foto .fatti{flex-wrap:nowrap;white-space:nowrap}
 @media (max-width:700px){.hero-foto .fatti{font-size:clamp(11.5px,3.5vw,14px);gap:12px}}
 .hero-foto .ctas .btn{justify-content:flex-start;padding-left:30px;text-align:left}
+/* scelte dei moduli a passaggi: tasti cuciti (scelto = pieno, gli altri = chiari) */
+.wz-chips{gap:12px 10px}
+.wz-chips button.btn,.pw-form .wz-chips button.btn{padding:12px 20px;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;border-radius:999px}
+.wz-chips button.btn:not(.ghost){background:linear-gradient(180deg,#A86E49,#8C5634);color:#fff;border:0}
+.wz-chips button.btn.ghost{background:var(--panna);color:var(--marrone-d);border:2px solid var(--marrone)}
+.wz-chips button.btn::before{left:22px}

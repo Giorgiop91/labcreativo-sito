@@ -25,7 +25,7 @@
   function disegnaCorsi(){
     var box = document.getElementById('wzCorsi'), cur = sel.value, m = modello(), soloCorso = m && m.dataset.corso;
     box.innerHTML = corsi().filter(function(c){ return !soloCorso || c.nome === soloCorso; }).map(function(c){
-      return '<button type="button" role="radio" aria-checked="' + (c.nome === cur) + '" data-c="' + c.nome.replace(/"/g,'&quot;') + '">' + etichetta(c.nome) + '</button>';
+      return '<button type="button" role="radio" class="btn' + (c.nome === cur ? '' : ' ghost') + '" aria-checked="' + (c.nome === cur) + '" data-c="' + c.nome.replace(/"/g,'&quot;') + '">' + etichetta(c.nome) + '</button>';
     }).join('');
     if(soloCorso) scegliCorso(soloCorso);
     var c = corsi()[sel.selectedIndex]; if(c && !imp.value && imp.dataset.libero !== '1' && c.amts.length) imp.value = c.amts[0];
@@ -34,8 +34,8 @@
   function disegnaImporti(){
     var c = corsi()[sel.selectedIndex] || {amts:[]}, box = document.getElementById('wzImporti'), v = Number(imp.value) || 0;
     var lib = !c.amts.length || (v && c.amts.indexOf(v) < 0) || imp.dataset.libero === '1';
-    box.innerHTML = c.amts.map(function(a){ return '<button type="button" role="radio" aria-checked="' + (!lib && a === v) + '" data-a="' + a + '">€ ' + a + '</button>'; }).join('')
-      + (c.amts.length ? '<button type="button" role="radio" aria-checked="' + lib + '" data-a="">Altro importo</button>' : '');
+    box.innerHTML = c.amts.map(function(a){ return '<button type="button" role="radio" class="btn' + (!lib && a === v ? '' : ' ghost') + '" aria-checked="' + (!lib && a === v) + '" data-a="' + a + '">€ ' + a + '</button>'; }).join('')
+      + (c.amts.length ? '<button type="button" role="radio" class="btn' + (lib ? '' : ' ghost') + '" aria-checked="' + lib + '" data-a="">Altro importo</button>' : '');
     document.getElementById('wzLibero').hidden = !lib;
     document.getElementById('wzImpNota').textContent = c.amts.length ? 'I valori proposti corrispondono ai pacchetti del corso.' : 'Scegli tu il valore: si potrà usare per qualsiasi corso.';
   }

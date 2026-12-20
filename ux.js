@@ -193,7 +193,7 @@
       function draw(){
         box.innerHTML = [].slice.call(sel.options).filter(function(o){ return o.value !== ''; }).map(function(o, i){
           var on = sel.value === o.value && (sel.selectedIndex > 0 || sel.options[0].value !== '');
-          return '<button type="button" role="radio" aria-checked="' + on + '" data-v="' + esc(o.value) + '">' + esc(o.textContent) + '</button>';
+          return '<button type="button" role="radio" class="btn' + (on ? '' : ' ghost') + '" aria-checked="' + on + '" data-v="' + esc(o.value) + '">' + esc(o.textContent) + '</button>';
         }).join('');
       }
       box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', {bubbles:true})); draw(); aggiorna(); });
