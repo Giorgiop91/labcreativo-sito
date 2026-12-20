@@ -1055,3 +1055,7 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .hero-foto .btn.regala{background:linear-gradient(180deg,#A8323F,#8C1D2E);box-shadow:0 5px 0 #5E111D,0 12px 22px -12px rgba(60,10,18,.7);color:#fff}
 .hero-foto .motto-script{margin-bottom:4px}
 .hero-foto .ctas{margin-top:26px}
+.hero-foto .ctas{display:grid;grid-template-columns:repeat(2,max-content);gap:14px}
+.hero-foto .ctas .btn{justify-content:center;width:100%;box-sizing:border-box}
+@media (max-width:700px){.hero-foto .ctas{grid-template-columns:1fr;max-width:280px}}
+@media (min-width:701px){.hero-foto .ctas{grid-template-columns:repeat(2,230px)}}
