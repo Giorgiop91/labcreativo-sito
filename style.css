@@ -1065,3 +1065,13 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 /* apertura: terzo tasto workshop */
 .hero-foto .btn.workshop{background:linear-gradient(180deg,#6E8A68,#566F51);box-shadow:0 5px 0 #3E5139,0 12px 22px -12px rgba(30,45,28,.7);color:#fff}
 @media (min-width:701px){.hero-foto .ctas{grid-template-columns:repeat(3,230px)}}
+
+/* calendario: blocchi delle lezioni con lo stile cucito dei tasti */
+.cal-ev{z-index:1;padding:9px 10px 6px;color:#fff;border:2px solid transparent;background:var(--c) padding-box;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.28),0 8px 14px -10px rgba(0,0,0,.6);overflow:visible}
+.cal-ev::before{content:"";position:absolute;left:14px;top:-1px;width:16px;height:12px;border-radius:3px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFDF9%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M8.1%208.1%2020%2020M8.1%2015.9%2020%204%22/%3E%3C/svg%3E") center/12px no-repeat,rgba(0,0,0,.28);inset:auto;z-index:2;box-shadow:none;pointer-events:none}
+.cal-ev::after{content:"";position:absolute;inset:3px;border:1.5px dashed rgba(255,253,249,.6);border-radius:7px;pointer-events:none}
+.cal-ev:hover{filter:brightness(1.1)}
+.cal-ev:hover::before{filter:none}
+.cal-ev b,.cal-ev span,.cal-ev small{position:relative;z-index:1}
+.cal-ev{padding-top:12px}
+.cal-ev::before{left:auto;right:12px;top:-2px}
