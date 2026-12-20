@@ -277,8 +277,8 @@ def main():
         testo = f"Buongiorno, vorrei prenotare il {tt} di {data_lunga(d(w['data'])).lower()}. (SITO-WORKSHOP)"
         h = '<div class="ctas">'
         if url and ws_stato(w) != 'Completo':
-            h += f'<a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Prenota su Eventbrite ↗</a>'
-        h += f'<a class="btn wa" href="https://wa.me/{WA}?text={_q(testo)}" target="_blank" rel="noopener">{"Lista d&#x27;attesa su WhatsApp" if ws_stato(w) == "Completo" else "Prenota su WhatsApp"} ↗</a>'
+            h += f'<a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Iscriviti su Eventbrite ↗</a>'
+        h += f'<a class="btn wa" href="https://wa.me/{WA}?text={_q(testo)}" target="_blank" rel="noopener">{"Lista d&#x27;attesa su WhatsApp" if ws_stato(w) == "Completo" else "Iscriviti su WhatsApp"} ↗</a>'
         h += '<a class="btn ghost" href="#prenota">Usa il modulo</a></div>'
         return h
 

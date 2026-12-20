@@ -93,8 +93,12 @@
         avviso(f,'Si apre WhatsApp con il riepilogo: controlla e premi Invia nella chat.');
         return;
       }
-      if(mail && !mail.value){ e.preventDefault(); mail.required=true; mail.reportValidity(); return; }
-      if(preview){ e.preventDefault(); avviso(f,'Anteprima: sul sito online il messaggio arriva direttamente a info@labcreativo.it.'); }
+      // email: si apre l'app di posta con il messaggio già scritto (il sito è statico, non spedisce da solo)
+      e.preventDefault();
+      var tipo=((f.querySelector('[name=tipo]')||{}).value||'Richiesta');
+      gc('invio-email-'+tipo.toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+      location.href='mailto:info@labcreativo.it?subject='+encodeURIComponent(tipo+' dal sito')+'&body='+encodeURIComponent(riepilogo(f));
+      avviso(f,'Si apre la tua app di posta con il messaggio già scritto: premi Invia.');
     });
   });
 

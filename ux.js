@@ -85,11 +85,20 @@
       (prezzo ? '<div class="cq-i"><span>Quota</span><b>' + esc(prezzo) + '</b>' + (sotto ? '<small>' + esc(sotto) + '</small>' : '') + '</div>' : '') +
       '<div class="cq-i"><span>Quando</span><b>' + esc(meta[1] || (nTurni ? nTurni + (nTurni === 1 ? ' turno' : ' turni a scelta') : 'Nuove date in arrivo')) + '</b>' + (nTurni ? '<a href="#" data-cq-orari>vedi giorni e orari</a>' : '') + '</div>' +
       '<div class="cq-i"><span>Durata</span><b>' + esc(testo('durata lezione') || testo('durata') || '2 ore a lezione') + '</b></div>' +
-      '<div class="cq-b">' + (prova ? '<a class="btn" href="#prenota" data-prova data-cq-prova>Prova gratuita</a><a class="btn ghost" href="#prenota">Prenota</a>' : '<a class="btn" href="#prenota">Prenota il corso</a>') + '</div>');
-    hero.parentNode.insertBefore(box, hero.nextSibling);
+      '<div class="cq-b">' + (prova ? '<a class="btn" href="#prenota" data-prova data-cq-prova>Prova gratuita</a><a class="btn ghost" href="#prenota">Prenota</a>' : '<a class="btn" href="#prenota">Prenota</a>') + '</div>');
+    hero.parentNode.insertBefore(box, hero.nextSibling); document.documentElement.classList.add('ha-cq');
     var lo = $('[data-cq-orari]', box); if(lo) lo.addEventListener('click', function(e){ e.preventDefault(); var o = $('.orari'); if(o) o.scrollIntoView({behavior:'smooth', block:'center'}); });
     var bp = $('[data-cq-prova]', box); if(bp) bp.addEventListener('click', function(){ window.LCPrenotaProva && window.LCPrenotaProva(); });
   }
+
+  // descrizione lunga del corso: si apre con "Leggi di più"
+  $$('.c-body .prose').forEach(function(p){
+    if(p.textContent.length < 700) return;
+    p.classList.add('chiusa');
+    var b = el('button', 'leggi', 'Leggi di più ↓'); b.type = 'button';
+    b.addEventListener('click', function(){ var c = p.classList.toggle('chiusa'); b.textContent = c ? 'Leggi di più ↓' : 'Mostra meno ↑'; });
+    p.parentNode.insertBefore(b, p.nextSibling);
+  });
 
   // ---------- 4. "Trova il tuo corso" (home) ----------
   var CORSI = [
@@ -111,7 +120,7 @@
     ];
     var R = {}, passo = 0;
     var sec = el('section', 'trova', '<div class="wrap"><span class="eyebrow">Non sai da dove iniziare?</span><h2 class="h-sec" style="margin-top:14px">Trova il tuo <em>corso</em></h2><p class="lead" style="margin-top:10px">Tre domande e ti diciamo quale corso fa per te, con i turni giusti.</p><div class="trova-box" aria-live="polite"></div></div>');
-    heroHome.parentNode.insertBefore(sec, heroHome.nextSibling);
+    var dopo = $('section.corsi'); if(dopo) dopo.parentNode.insertBefore(sec, dopo); else heroHome.parentNode.insertBefore(sec, heroHome.nextSibling);
     var tb = $('.trova-box', sec);
     function domanda(){
       var d = D[passo];

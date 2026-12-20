@@ -902,3 +902,33 @@ dialog.mail img{height:64px;width:auto}
   .prenota-box:has(.pw-form) aside .h-sec,.prenota-box:has(.pw-form) aside .lead{display:none}
   .prenota-box:has(.pw-form) aside .wa-box{padding:12px 16px}
 }
+/* ===== Riordino: meno dispersivo ===== */
+.fatti{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;font-weight:600;color:var(--inchiostro)}
+.fatti li::before{content:"✓ ";color:var(--fucsia)}
+.cosa{padding-block:clamp(40px,6vw,72px)}
+.cosa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.cosa-c{display:flex;flex-direction:column;gap:8px;background:var(--panna);border:2px solid var(--nero);border-radius:16px;padding:24px;text-decoration:none;color:var(--nero);transition:transform .2s}
+.cosa-c:hover{transform:translateY(-3px)}
+.cosa-n{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:var(--fucsia)}
+.cosa-c h3{font-family:var(--f-display);font-weight:400;font-size:30px;margin:0;color:var(--cacao)}
+.cosa-c p{margin:0 0 8px;color:var(--inchiostro);font-size:15px;flex:1}
+.cosa-c .btn{align-self:flex-start;padding:11px 18px;font-size:14px}
+@media (max-width:820px){.cosa-grid{grid-template-columns:1fr}.cosa-c{padding:18px 20px}.cosa-c h3{font-size:26px}}
+.come{padding-block:clamp(40px,6vw,72px)}
+.tel-top{display:none;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--nero);text-decoration:none;white-space:nowrap;margin-right:4px}
+.tel-top svg{width:17px;height:17px;color:var(--fucsia)}
+@media (min-width:1100px){.tel-top{display:inline-flex}}
+.rapidi{padding-block:28px 0}
+.rapidi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rap{display:grid;gap:2px;background:var(--panna);border:2px solid var(--nero);border-radius:14px;padding:18px 20px;text-decoration:none;color:var(--nero)}
+.rap span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--fucsia)}
+.rap b{font-family:var(--f-display);font-weight:400;font-size:26px}
+.rap small{color:var(--inchiostro);font-size:13px}
+.rap.wa{background:#2f7a4a;border-color:#2f7a4a;color:#fff}.rap.wa span,.rap.wa small{color:#e3f3e8}
+@media (max-width:820px){.rapidi-grid{grid-template-columns:1fr}}
+.prose.chiusa{max-height:280px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.leggi{margin-top:8px;border:0;background:none;font:700 15px var(--f-body);color:var(--fucsia);cursor:pointer;padding:6px 0}
+@media (max-width:700px){html.ha-barra .barra .b-tel{display:flex;flex:0 0 48px;width:48px;height:48px;border-radius:50%;justify-content:center;align-items:center;box-shadow:none}html.ha-barra .barra .b-tel span{display:none}}
+html.ha-cq .c-body .schede{display:none}
+html.ha-cq .c-body .prose{margin-top:0!important}
+@media (max-width:900px){html.ha-cq .prezzo{display:none}}
