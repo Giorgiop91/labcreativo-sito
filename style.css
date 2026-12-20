@@ -1059,3 +1059,9 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .hero-foto .ctas .btn{justify-content:center;width:100%;box-sizing:border-box}
 @media (max-width:700px){.hero-foto .ctas{grid-template-columns:1fr;max-width:280px}}
 @media (min-width:701px){.hero-foto .ctas{grid-template-columns:repeat(2,230px)}}
+/* trova il tuo corso: scelte come tasti cuciti */
+.tr-chips{display:flex;flex-wrap:wrap;gap:12px 10px}
+.tr-chips .btn{padding:12px 20px;font-size:15px;letter-spacing:0;text-transform:none}
+/* apertura: terzo tasto workshop */
+.hero-foto .btn.workshop{background:linear-gradient(180deg,#6E8A68,#566F51);box-shadow:0 5px 0 #3E5139,0 12px 22px -12px rgba(30,45,28,.7);color:#fff}
+@media (min-width:701px){.hero-foto .ctas{grid-template-columns:repeat(3,230px)}}

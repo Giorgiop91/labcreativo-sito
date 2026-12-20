@@ -146,8 +146,8 @@
     var tb = $('.trova-box', sec);
     function domanda(){
       var d = D[passo];
-      tb.innerHTML = '<div class="tr-step">Domanda ' + (passo + 1) + ' di 3</div><h3>' + d.q + '</h3><div class="chips tr-chips">' +
-        d.o.map(function(o){ return '<button type="button" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      tb.innerHTML = '<div class="tr-step">Domanda ' + (passo + 1) + ' di 3</div><h3>' + d.q + '</h3><div class="tr-chips">' +
+        d.o.map(function(o){ return '<button type="button" class="btn ghost" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
         (passo ? '<button type="button" class="tr-back">← Indietro</button>' : '');
     }
     function risultato(){
