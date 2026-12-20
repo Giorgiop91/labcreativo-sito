@@ -947,3 +947,6 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .gmap{width:100%;min-width:0;box-sizing:border-box}
 .gmap-ph{box-sizing:border-box;width:100%}
 @media (max-width:700px){.gmap-ph{aspect-ratio:auto;padding:30px 18px}}
+.gmap iframe{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:var(--panna);display:block;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
+.gmap-sotto{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:14px}
+.gmap-sotto a{color:inherit;font-weight:700}
