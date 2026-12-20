@@ -386,4 +386,25 @@
       ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
     }, 5500);
   }
+
+  // ---------- sezioni con foto in sottofondo che si alternano ----------
+  function carosello(sec, foto, ritardo){
+    if(!sec || sec.querySelector('.bg-car')) return;
+    var bg = el('div', 'bg-car'); bg.setAttribute('aria-hidden', 'true');
+    bg.innerHTML = foto.map(function(f, i){ return '<img alt="" data-src="img/foto/' + f + '.jpg"' + (i ? '' : ' class="on"') + '>'; }).join('');
+    sec.classList.add('sec-foto'); sec.insertBefore(bg, sec.firstChild);
+    var ims = $$('img', bg), k = 0, avviato = false;
+    function avvia(){
+      if(avviato) return; avviato = true;
+      ims.forEach(function(i){ i.src = i.dataset.src; i.removeAttribute('data-src'); });
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      setTimeout(function(){ setInterval(function(){
+        var n = (k + 1) % ims.length; if(!ims[n].complete || !ims[n].naturalWidth) return;
+        ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
+      }, 5500); }, ritardo || 0);
+    }
+    if('IntersectionObserver' in window){ var io = new IntersectionObserver(function(e){ if(e[0].isIntersecting){ avvia(); io.disconnect(); } }, {rootMargin:'300px'}); io.observe(sec); } else avvia();
+  }
+  carosello($('section.cosa'), ['fiori-05','sartoria-17','uncinetto-01','armocromia-01','pittura-05'], 1800);
+  carosello($('section.trova'), ['cucito-01','ricamo-01','sartoria-giacca','lezione-02','uncinetto-02'], 3600);
 })();
