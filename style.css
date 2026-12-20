@@ -1107,3 +1107,6 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .nav-ig:hover{filter:brightness(1.1)}
 @media (min-width:1121px){.nav-ig{margin-left:0}}
 @media (max-width:480px){.nav .logo b{display:none}.nav-ig{font-size:12.5px;padding:8px 12px}}
+/* telefono e tablet: solo il logo di Instagram, torna la scritta LABCREATIVO */
+@media (max-width:1120px){.nav-ig{width:44px;height:44px;padding:0;justify-content:center;border-radius:50%}.nav-ig span{display:none}.nav-ig svg{width:21px;height:21px}}
+@media (max-width:480px){.nav .logo b{display:inline}}
