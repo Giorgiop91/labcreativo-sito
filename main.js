@@ -201,7 +201,7 @@
     if(!C) return;
     var S=C.sezioni||{};
     if(S.canale===false) link('a[href*="whatsapp.com/channel"]');
-    if(S.buono===false){ link('a[href="gift-card.html"],a[href^="gift-card.html#"]'); if(pag==='gift-card.html') fascia('Le Gift Card al momento non sono disponibili: scrivici su WhatsApp per informazioni.', ''); }
+    if(S.buono===false){ link('a[href="gift-card.html"],a[href^="gift-card.html#"],a[href^="crea-gift-card.html"]'); if(pag==='gift-card.html'||pag==='crea-gift-card.html') fascia('Le Gift Card al momento non sono disponibili: scrivici su WhatsApp per informazioni.', ''); }
     if(S.collabora===false){ nascondi(document.getElementById('collabora')); link('a[href$="#collabora"]'); }
     if(S.prova===false){ document.querySelectorAll('option').forEach(function(o){ if(/prova gratuita/i.test(o.textContent)) o.remove(); }); document.querySelectorAll('[data-prova]').forEach(nascondi); }
     (C.corsiOff||[]).forEach(function(c){

@@ -379,7 +379,7 @@ def main():
             s = re.sub(r'(<a class="card-c" href="' + re.escape(pgc) + r'"[^>]*>.*?<span class="prezzo-mini">)(.*?)(</span>)',
                        lambda m: m.group(1) + applica_mappa(m.group(2), L['mappa']) + m.group(3), s, flags=re.S)
         # gift card: importi proposti per corso
-        if f == 'gift-card.html':
+        if f in ('gift-card.html', 'crea-gift-card.html'):
             for pgc, L in LST.items():
                 s = re.sub(r"(<option data-amts=')[^']*('>" + re.escape(L['voce']) + r")",
                            lambda m: m.group(1) + json.dumps(L['amts']) + m.group(2), s)
