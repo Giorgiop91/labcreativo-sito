@@ -296,4 +296,16 @@
       if(prima) prima.parentNode.insertBefore(s, prima);
     }).catch(function(){});
   }
+
+  // ---------- mappa di Google: si carica solo quando la persona la chiede ----------
+  $$('[data-gmap]').forEach(function(g){
+    var b = $('[data-gmap-load]', g); if(!b) return;
+    b.addEventListener('click', function(){
+      gc('mappa-google');
+      var fr = document.createElement('iframe');
+      fr.src = 'https://maps.google.com/maps?q=' + encodeURIComponent('LabCreativo, Via Merulana 198, 00185 Roma') + '&z=16&output=embed';
+      fr.title = 'Mappa: LabCreativo, Via Merulana 198, Roma'; fr.loading = 'lazy'; fr.referrerPolicy = 'no-referrer-when-downgrade'; fr.allowFullscreen = true;
+      var ph = $('.gmap-ph', g); ph.replaceWith(fr); g.classList.add('aperta');
+    });
+  });
 })();
