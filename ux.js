@@ -349,12 +349,12 @@
           location: {'@type':'Place', name:'LabCreativo', address: {'@type':'PostalAddress', streetAddress:'Via Merulana 198', addressLocality:'Roma', addressCountry:'IT'}},
           organizer: {'@type':'Organization', name:'LabCreativo', url:'https://www.labcreativo.it/'}, image: [location.origin + location.pathname.replace(/[^/]*$/, '') + (($('img', a) || {}).getAttribute ? $('img', a).getAttribute('src') : '')], url: location.href.split('#')[0] + '#' + a.id};
         if(ore[2]) ev.endDate = iso + 'T' + hhmm(ore[2]) + ':00+01:00';
-        var pz = /(\d+(?:[.,]\d+)?)\s*€/.exec(quota); if(pz) ev.offers = {'@type':'Offer', price: pz[1].replace(',', '.'), priceCurrency:'EUR', availability: stato === 'Completo' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: cta && /^http/.test(href) ? href : ev.url};
+        var pz = /(\d+(?:[.,]\d+)?)\s*€/.exec(quota); if(pz) ev.offers = {'@type':'Offer', price: pz[1].replace(',', '.'), priceCurrency:'EUR', availability: stato === 'Completo' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: ev.url};
         eventi.push(ev);
       }
       return '<div class="wc-r"><div class="wc-d"><span>' + GG[d.getDay()] + '</span><b>' + d.getDate() + '</b><span>' + MESI[d.getMonth()] + '</span></div>' +
         '<div class="wc-t"><h3>' + esc(tit) + '</h3><p>' + esc([ore ? ore[0].replace(/^ore\s*/, 'ore ') : '', dd['Durata'] || '', quota].filter(Boolean).join(' · ')) + '</p>' + (stato ? '<em class="wc-s' + (stato === 'Completo' ? ' pieno' : '') + '">' + stato + '</em>' : '') + '</div>' +
-        '<div class="wc-b">' + (stato === 'Completo' ? '' : '<a class="btn" href="' + esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>Iscriviti</a>') + '<a class="wc-dett" href="#' + a.id + '">Dettagli ↓</a></div></div>';
+        '<div class="wc-b">' + (stato === 'Completo' ? '' : '<a class="btn wa" href="' + esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>Iscriviti su WhatsApp</a>') + '<a class="wc-dett" href="#' + a.id + '">Dettagli ↓</a></div></div>';
     }).join('');
     if(righe){
       var wc = el('div', 'wc', righe);

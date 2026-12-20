@@ -276,8 +276,7 @@ def main():
         tt = w['titolo'] if w['titolo'].lower().startswith('workshop') else 'workshop ' + w['titolo']
         testo = f"Buongiorno, vorrei prenotare il {tt} di {data_lunga(d(w['data'])).lower()}. (SITO-WORKSHOP)"
         h = '<div class="ctas">'
-        if url and ws_stato(w) != 'Completo':
-            h += f'<a class="btn" href="{esc(url)}" target="_blank" rel="noopener">Iscriviti su Eventbrite ↗</a>'
+        # iscrizioni solo su WhatsApp, come per i corsi (deciso da Giorgio il 20/12/2026: niente link a Eventbrite sul sito)
         h += f'<a class="btn wa" href="https://wa.me/{WA}?text={_q(testo)}" target="_blank" rel="noopener">{"Lista d&#x27;attesa su WhatsApp" if ws_stato(w) == "Completo" else "Iscriviti su WhatsApp"} ↗</a>'
         h += '<a class="btn ghost" href="#prenota">Usa il modulo</a></div>'
         return h

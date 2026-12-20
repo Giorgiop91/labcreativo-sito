@@ -20,7 +20,7 @@
     var h=a.getAttribute('href')||'';
     if(/eventbrite\./.test(h)) gc('workshop-prenota');
     else if(/whatsapp\.com\/channel/.test(h)) gc('clic-canale');
-    else if(/wa\.me/.test(h)) gc(a.closest('.ws')?'workshop-whatsapp':'clic-whatsapp');
+    else if(/wa\.me/.test(h)) gc(a.closest('.ws,.wc')?(/attesa/i.test(a.textContent)?'workshop-attesa':'workshop-prenota'):'clic-whatsapp');
     else if(/gift-card\.html/.test(h)) gc('clic-buono');
     else if(a.hasAttribute('data-prova')) gc('clic-prova');
     else if(/#orari$/.test(h)) gc('clic-orari');
