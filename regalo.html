@@ -8,11 +8,13 @@
 <meta name="description" content="Una Gift Card di LabCreativo, il laboratorio di corsi creativi in Via Merulana 198 a Roma.">
 <meta property="og:title" content="🎁 Hai ricevuto una Gift Card di LabCreativo">
 <meta property="og:description" content="Apri la busta: dentro c'è un regalo creativo per te.">
-<meta property="og:image" content="https://www.labcreativo.it/img/gift-card/gift-card-modello-03.jpg">
+<meta property="og:image" content="https://www.labcreativo.it/img/og/regalo.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="img/logo-monogramma.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Caveat:wght@500;700&family=Great+Vibes&display=swap">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=1">
 <style>
 /* Pagina regalo: la busta si apre, esce la cartolina, si gira per leggere la dedica */
 :root{--panna:#FFFDF9;--carta:#F8F1E7;--rubino:#8C1D2E;--rubino-d:#5E111D;--oro:#D6B270;--nero:#23201D;--inchiostro:#4A443E}
@@ -103,7 +105,7 @@ h1 em{font-family:"Great Vibes",cursive;font-style:normal;color:var(--oro);font-
 
 <p class="foot">LabCreativo · Via Merulana 198, Roma · Metro A Vittorio Emanuele<br>WhatsApp 388 162 6760 · <a href="corsi.html">Scopri i corsi</a></p>
 
-<script src="gift.js?v=20261220g"></script>
+<script src="gift.js?v=20261220h"></script>
 <script>
 (function(){
   var q = new URLSearchParams(location.search), G = window.LCGift;

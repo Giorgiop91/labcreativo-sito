@@ -980,3 +980,18 @@ html.ha-cq .c-body .prose{margin-top:0!important}
   .cal-body{height:calc(var(--ore) * 64px)}
   .cal-ev b{font-size:15px}.cal-ev span{font-size:13px}
 }
+/* workshop: prossime date */
+.wc{margin:8px 0 8px;display:grid;gap:10px}
+.wc-h{font-family:var(--f-display);font-weight:400;font-size:clamp(26px,3.6vw,34px);margin:0 0 4px;color:var(--cacao)}
+.wc-r{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;background:var(--panna);border:1.5px solid var(--linea);border-radius:14px;padding:12px 14px}
+.wc-d{display:grid;justify-items:center;line-height:1.05;background:var(--fucsia);color:#fff;border-radius:10px;padding:8px 0}
+.wc-d span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;font-weight:700;opacity:.9}
+.wc-d b{font-family:var(--f-display);font-weight:400;font-size:30px}
+.wc-t h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:22px;color:var(--nero)}
+.wc-t p{margin:2px 0 0;font-size:14px;color:var(--inchiostro)}
+.wc-s{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:800;color:#8a5a00;background:#fbefd6;border-radius:999px;padding:2px 10px}
+.wc-s.pieno{color:#8C1D2E;background:#fbe3e6}
+.wc-b{display:grid;gap:6px;justify-items:end}
+.wc-b .btn{padding:10px 18px;font-size:14px}
+.wc-dett{font-size:13px;font-weight:700;color:var(--inchiostro)}
+@media (max-width:620px){.wc-r{grid-template-columns:60px 1fr}.wc-b{grid-column:1/-1;grid-auto-flow:column;justify-content:space-between;align-items:center}}

@@ -54,7 +54,7 @@
       var l = document.querySelector('link[data-giftfont]');
       var css = new Promise(function(ok){
         if(!l){ l = document.createElement('link'); l.rel = 'stylesheet'; l.dataset.giftfont = '1';
-          l.href = 'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,500;1,700&family=Montserrat:wght@500;600&display=swap';
+          l.href = 'fonts/fonts.css?v=1';
           l.onload = l.onerror = ok; document.head.appendChild(l); } else ok();
         setTimeout(ok, 4000);
       });
