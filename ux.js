@@ -41,34 +41,56 @@
   }
   var setTab = $('.settimana table'), TURNI = setTab ? leggiSettimana(setTab) : [];
 
-  // ---------- 2. orario settimanale filtrabile ----------
+  // ---------- 2. orario settimanale come calendario ----------
+  var COLORI = {'sartoria.html':'#8C1D2E','cucito-base.html':'#B0584F','riparazioni-sartoriali.html':'#6E4A3A','uncinetto-base.html':'#3F6B52','amigurumi.html':'#C27C2C','ricamo.html':'#7A3E6E','acquerello.html':'#2F5F8A','pittura-olio.html':'#4B4A7A'};
+  function min(t){ var m = /(\d{1,2})[:.](\d{2})/.exec(t); return m ? +m[1] * 60 + +m[2] : null; }
   $$('.settimana').forEach(function(box){
     var tab = $('table', box); if(!tab) return;
-    var L = leggiSettimana(tab); if(!L.length) return;
-    var f = {g:'tutti', fascia:'tutte'};
-    var filtri = el('div', 'sett-filtri',
-      '<div class="chips" data-k="g" role="group" aria-label="Giorno"><button type="button" data-v="tutti" aria-pressed="true">Tutti i giorni</button>' +
-      GIORNI.map(function(g, i){ return '<button type="button" data-v="' + i + '" aria-pressed="false">' + g.slice(0,3) + '</button>'; }).join('') + '</div>' +
-      '<div class="chips" data-k="fascia" role="group" aria-label="Fascia oraria"><button type="button" data-v="tutte" aria-pressed="true">Qualsiasi ora</button><button type="button" data-v="mattina" aria-pressed="false">Mattina</button><button type="button" data-v="pomeriggio" aria-pressed="false">Pomeriggio</button><button type="button" data-v="sera" aria-pressed="false">Sera</button></div>');
-    var lista = el('div', 'sett-lista');
+    var L = leggiSettimana(tab).map(function(x){
+      var t = x.ora.split('·')[0], p = t.split(/[–-]/);
+      return Object.assign({}, x, {da: min(p[0]), a: min(p[1] || ''), nota: /·/.test(x.ora) ? x.ora.replace(/^[^·]*·\s*/, '') : ''});
+    }).filter(function(x){ return x.da != null && x.a != null && x.a > x.da; });
+    if(!L.length) return;
+    var INI = Math.floor(Math.min.apply(null, L.map(function(x){ return x.da; })) / 60) * 60;
+    var FIN = Math.ceil(Math.max.apply(null, L.map(function(x){ return x.a; })) / 60) * 60;
+    // date della settimana in corso (da domenica si guarda la prossima)
+    var oggi = new Date(), dow = (oggi.getDay() + 6) % 7, lun = new Date(oggi); lun.setDate(oggi.getDate() - dow + (dow === 6 ? 7 : 0));
+    var sel = dow < 6 ? dow : 0;
+    var cal = el('div', 'cal');
+    function corsie(ev){   // corsi in contemporanea: uno accanto all'altro
+      ev.sort(function(a, b){ return a.da - b.da || a.a - b.a; });
+      var gruppo = [], fine = -1, out = [];
+      function chiudi(){ var n = 0; gruppo.forEach(function(e){ n = Math.max(n, e.c + 1); }); gruppo.forEach(function(e){ e.n = n; }); out = out.concat(gruppo); gruppo = []; }
+      ev.forEach(function(e){
+        if(e.da >= fine && gruppo.length) chiudi();
+        var usate = gruppo.filter(function(g){ return g.a > e.da; }).map(function(g){ return g.c; }), c = 0; while(usate.indexOf(c) >= 0) c++;
+        e.c = c; gruppo.push(e); fine = Math.max(fine, e.a);
+      });
+      if(gruppo.length) chiudi(); return out;
+    }
     function disegna(){
-      var html = '';
-      GIORNI.forEach(function(g, i){
-        if(f.g !== 'tutti' && +f.g !== i) return;
-        var r = L.filter(function(x){ return x.g === i && (f.fascia === 'tutte' || x.fascia === f.fascia); });
-        if(!r.length) return;
-        html += '<div class="sl-g"><h4>' + g + '</h4>' + r.map(function(x){
-          return '<a class="sl-r" href="' + esc(x.pag) + '"><span class="sl-o">' + esc(x.ora.replace(/·.*$/, '').trim()) + '</span><b>' + esc(x.nome) + '</b>' + (/dal/.test(x.ora) ? '<small>' + esc(x.ora.replace(/^[^·]*·\s*/, '')) + '</small>' : '') + '<span class="sl-go">→</span></a>';
+      var mob = window.matchMedia('(max-width:760px)').matches, giorni = mob ? [sel] : [0,1,2,3,4,5];
+      var h = '<div class="cal-tabs" role="tablist">' + GIORNI.map(function(g, i){
+        var d = new Date(lun); d.setDate(lun.getDate() + i);
+        return '<button type="button" role="tab" aria-selected="' + (mob ? i === sel : 'false') + '" data-g="' + i + '"' + (i === dow ? ' class="oggi"' : '') + '><span>' + g.slice(0, 3) + '</span><b>' + d.getDate() + '</b></button>';
+      }).join('') + '</div>';
+      h += '<div class="cal-body" style="--ore:' + (FIN - INI) / 60 + '"><div class="cal-ore">';
+      for(var m = INI; m < FIN; m += 60) h += '<span>' + (m / 60) + ':00</span>';
+      h += '</div><div class="cal-col-w" style="--n:' + giorni.length + '">';
+      giorni.forEach(function(g){
+        var ev = corsie(L.filter(function(x){ return x.g === g; }).map(function(x){ return Object.assign({}, x); }));
+        h += '<div class="cal-col">' + (ev.length ? '' : '<p class="cal-vuoto">Nessun corso</p>') + ev.map(function(e){
+          var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100;
+          return '<a class="cal-ev" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
         }).join('') + '</div>';
       });
-      lista.innerHTML = html || '<p class="sl-vuoto">Nessun corso in questa fascia. <a href="https://wa.me/393881626760?text=' + encodeURIComponent('Buongiorno LabCreativo! Cerco un corso in un orario diverso da quelli sul sito. (SITO-ORARI)') + '" target="_blank" rel="noopener">Scrivici</a>: possiamo aprire nuovi turni.</p>';
+      h += '</div></div><p class="cal-nota">Tocca un corso per vedere la pagina e prenotare.' + (mob ? ' Scorri i giorni qui sopra.' : '') + '</p>';
+      cal.innerHTML = h;
     }
-    filtri.addEventListener('click', function(e){
-      var b = e.target.closest('button'); if(!b) return; var g = b.parentNode, k = g.dataset.k;
-      f[k] = b.dataset.v; $$('button', g).forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); disegna();
-    });
-    box.parentNode.insertBefore(filtri, box); box.parentNode.insertBefore(lista, box);
+    cal.addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if(!b) return; sel = +b.dataset.g; disegna(); });
+    box.parentNode.insertBefore(cal, box);
     box.classList.add('sett-tab'); disegna();
+    var mq = window.matchMedia('(max-width:760px)'); if(mq.addEventListener) mq.addEventListener('change', disegna);
   });
 
   // ---------- 3. pagine dei corsi: riquadro informazioni uguale per tutti, subito sotto la foto ----------

@@ -950,3 +950,33 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .gmap iframe{width:100%;aspect-ratio:4/3;border:0;border-radius:14px;background:var(--panna);display:block;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)}
 .gmap-sotto{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:14px}
 .gmap-sotto a{color:inherit;font-weight:700}
+/* orario come calendario */
+.cal{margin-top:26px}
+.cal-tabs{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:6px;position:sticky;top:var(--navh,70px);z-index:3;background:inherit;padding-block:6px}
+.cal-tabs::before{content:""}
+.cal-tabs button{border:0;background:none;display:grid;justify-items:center;gap:0;padding:8px 0;border-radius:12px;font:600 13px var(--f-body);color:var(--inchiostro);cursor:default}
+.cal-tabs button b{font-size:20px;color:var(--nero);font-weight:700}
+.cal-tabs button.oggi b{color:var(--fucsia)}
+.cal-body{position:relative;display:grid;grid-template-columns:44px 1fr;height:calc(var(--ore) * 58px);margin-top:4px;border-top:2px solid var(--nero)}
+.cal-ore{position:relative;display:grid;grid-template-rows:repeat(var(--ore),1fr)}
+.cal-ore span{font-size:11px;color:var(--inchiostro);transform:translateY(-7px);font-variant-numeric:tabular-nums}
+.cal-col-w{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;background:repeating-linear-gradient(to bottom,var(--linea) 0 1px,transparent 1px calc(100% / var(--ore)))}
+.cal-col{position:relative}
+.cal-ev{position:absolute;box-sizing:border-box;padding:3px;text-decoration:none}
+.cal-ev::before{content:"";position:absolute;inset:2px;border-radius:8px;background:var(--c);z-index:-1;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
+.cal-ev{z-index:1;color:#fff;display:flex;flex-direction:column;overflow:hidden;padding:7px 8px;line-height:1.2}
+.cal-ev b{font-size:13px}
+.cal-ev span{font-size:11px;opacity:.9;font-variant-numeric:tabular-nums;margin-top:2px}
+.cal-ev small{font-size:10px;opacity:.85}
+.cal-ev:hover::before{filter:brightness(1.12)}
+.cal-vuoto{position:absolute;top:30%;left:0;right:0;text-align:center;color:var(--inchiostro);font-size:14px}
+.cal-nota{margin-top:12px;font-size:14px;color:var(--inchiostro)}
+@media (max-width:760px){
+  .cal-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;top:var(--navh,64px)}
+  .cal-tabs::before{display:none}
+  .cal-tabs button{cursor:pointer;border:1.5px solid var(--linea);background:var(--panna)}
+  .cal-tabs button[aria-selected=true]{background:var(--nero);border-color:var(--nero);color:var(--panna)}
+  .cal-tabs button[aria-selected=true] b{color:var(--panna)}
+  .cal-body{height:calc(var(--ore) * 64px)}
+  .cal-ev b{font-size:15px}.cal-ev span{font-size:13px}
+}
