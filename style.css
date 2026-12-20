@@ -1094,3 +1094,10 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .hero-foto .ctas .btn.regala::before,.hero-foto .ctas .btn.workshop::before{left:18px}
 @media (min-width:701px){.hero-foto .ctas{grid-template-columns:1fr 1fr;max-width:460px}}
 @media (max-width:700px){.hero-foto .ctas{max-width:none}}
+/* testata senza tasto Gift Card: da telefono restano logo e menu (Prenota è nella barra in basso) */
+@media (max-width:700px){.nav .btn[href="prenota.html"]{display:none}}
+/* apertura: tasti un po' più piccoli */
+.hero-foto .ctas{gap:14px 10px;max-width:390px}
+.hero-foto .ctas .btn:first-child{font-size:16.5px;padding-block:16px}
+.hero-foto .ctas .btn.regala,.hero-foto .ctas .btn.workshop{font-size:13.5px;padding-block:11px}
+@media (max-width:700px){.hero-foto .ctas{max-width:340px}}
