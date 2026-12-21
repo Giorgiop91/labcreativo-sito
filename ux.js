@@ -68,6 +68,8 @@
       });
       if(gruppo.length) chiudi(); return out;
     }
+    // icona nell'angolo di ogni lezione, secondo il tema del corso (forbici per sartoria, cucito e riparazioni)
+    var ICONE = {'acquerello.html':'pennello', 'pittura-olio.html':'tavolozza', 'uncinetto-base.html':'gomitolo', 'amigurumi.html':'gomitolo', 'macrame.html':'gomitolo', 'ricamo.html':'fiore'};
     function disegna(){
       var mob = window.matchMedia('(max-width:760px)').matches, giorni = mob ? [sel] : [0,1,2,3,4,5];
       var h = '<div class="cal-tabs" role="tablist">' + GIORNI.map(function(g, i){
@@ -81,7 +83,7 @@
         var ev = corsie(L.filter(function(x){ return x.g === g; }).map(function(x){ return Object.assign({}, x); }));
         h += '<div class="cal-col">' + (ev.length ? '' : '<p class="cal-vuoto">Nessun corso</p>') + ev.map(function(e){
           var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100;
-          return '<a class="cal-ev" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
+          return '<a class="cal-ev' + (ICONE[e.pag] ? ' ic-' + ICONE[e.pag] : '') + '" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
         }).join('') + '</div>';
       });
       h += '</div></div><p class="cal-nota">Tocca un corso per vedere la pagina e prenotare.' + (mob ? ' Scorri i giorni qui sopra.' : '') + '</p>';
