@@ -1122,3 +1122,13 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 /* apertura della home: riempie tutto lo schermo sotto la barra in alto, contenuto centrato */
 .hero.hero-foto{min-height:calc(100vh - var(--navh,72px));min-height:calc(100svh - var(--navh,72px));display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
 .hero.hero-foto>.wrap{width:100%;box-sizing:border-box}
+/* apertura della home: scritta in alto, titolo e tasto al centro, indirizzo in basso */
+.hero.hero-foto{padding-block:28px 32px}
+.hero.hero-foto>.wrap{flex:1;display:flex;flex-direction:column}
+.hero.hero-foto>.wrap>div:first-child{flex:1;display:flex;flex-direction:column}
+.hero-foto .eyebrow{align-self:flex-start}
+.hero-foto h1{margin-top:auto!important}
+.hero-foto .fatti{margin-top:auto;padding-top:28px}
+.hero-foto .ctas{margin-bottom:0}
+@media (min-width:701px){.hero.hero-foto{padding-block:48px 52px}}
+@media (max-width:700px){.hero.hero-foto{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
