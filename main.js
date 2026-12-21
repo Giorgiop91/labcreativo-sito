@@ -2,6 +2,8 @@
 /* LabCreativo – interazioni condivise */
 (function(){
   var WA='393881626760';
+  // elementi a tempo: data-fino="AAAA-MM-GG" li toglie dal giorno dopo (es. "Regala un corso" fino a Natale)
+  try{var oggi=new Date(),oggiISO=oggi.getFullYear()+'-'+('0'+(oggi.getMonth()+1)).slice(-2)+'-'+('0'+oggi.getDate()).slice(-2);[].forEach.call(document.querySelectorAll('[data-fino]'),function(e){if(oggiISO>e.getAttribute('data-fino'))e.remove();});}catch(e){}
   var preview=false; try{preview=window.self!==window.top}catch(e){preview=true}
 
   // codice della pagina per riconoscere da dove arrivano i messaggi WhatsApp (es. SITO-SARTORIA)
