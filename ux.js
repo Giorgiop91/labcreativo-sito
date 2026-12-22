@@ -56,7 +56,13 @@
     // date della settimana in corso (da domenica si guarda la prossima)
     var oggi = new Date(), dow = (oggi.getDay() + 6) % 7, lun = new Date(oggi); lun.setDate(oggi.getDate() - dow + (dow === 6 ? 7 : 0));
     var sel = dow < 6 ? dow : 0;
-    var cal = el('div', 'cal');
+    var cal = el('div', 'cal'), CHIUSURE = [];
+    // giorni di chiusura del Registro (config.json, aggiornato ogni notte)
+    function chiuso(g){
+      var d = new Date(lun); d.setDate(lun.getDate() + g);
+      var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      return CHIUSURE.filter(function(c){ return c.dal <= iso && iso <= (c.al || c.dal); })[0] || null;
+    }
     function corsie(ev){   // corsi in contemporanea: uno accanto all'altro
       ev.sort(function(a, b){ return a.da - b.da || a.a - b.a; });
       var gruppo = [], fine = -1, out = [];
@@ -74,12 +80,14 @@
       var mob = window.matchMedia('(max-width:760px)').matches, giorni = mob ? [sel] : [0,1,2,3,4,5];
       var h = '<div class="cal-tabs" role="tablist">' + GIORNI.map(function(g, i){
         var d = new Date(lun); d.setDate(lun.getDate() + i);
-        return '<button type="button" role="tab" aria-selected="' + (mob ? i === sel : 'false') + '" data-g="' + i + '"' + (i === dow ? ' class="oggi"' : '') + '><span>' + g.slice(0, 3) + '</span><b>' + d.getDate() + '</b></button>';
+        return '<button type="button" role="tab" aria-selected="' + (mob ? i === sel : 'false') + '" data-g="' + i + '"' + ' class="' + (i === dow && dow === (oggi.getDay() + 6) % 7 ? 'oggi' : '') + (chiuso(i) ? ' chiuso' : '') + '"><span>' + g.slice(0, 3) + '</span><b>' + d.getDate() + '</b></button>';
       }).join('') + '</div>';
       h += '<div class="cal-body" style="--ore:' + (FIN - INI) / 60 + '"><div class="cal-ore">';
       for(var m = INI; m < FIN; m += 60) h += '<span>' + (m / 60) + ':00</span>';
       h += '</div><div class="cal-col-w" style="--n:' + giorni.length + '">';
       giorni.forEach(function(g){
+        var ch = chiuso(g);
+        if(ch){ h += '<div class="cal-col chiuso"><p class="cal-vuoto"><b>Chiuso</b>' + (ch.nome ? esc(ch.nome) : '') + '</p></div>'; return; }
         var ev = corsie(L.filter(function(x){ return x.g === g; }).map(function(x){ return Object.assign({}, x); }));
         h += '<div class="cal-col">' + (ev.length ? '' : '<p class="cal-vuoto">Nessun corso</p>') + ev.map(function(e){
           var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100;
@@ -92,6 +100,7 @@
     cal.addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if(!b) return; sel = +b.dataset.g; disegna(); });
     box.parentNode.insertBefore(cal, box);
     box.classList.add('sett-tab'); disegna();
+    if(window.fetch) fetch('config.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(C){ if(C && C.chiusure && C.chiusure.length){ CHIUSURE = C.chiusure; disegna(); } }).catch(function(){});
     var mq = window.matchMedia('(max-width:760px)'); if(mq.addEventListener) mq.addEventListener('change', disegna);
   });
 
@@ -213,7 +222,21 @@
 
     // passo 2: quando
     steps[1].innerHTML = titolo('Quando?', 'Scegli il turno che preferisci: la segreteria ti conferma il posto.');
-    var cOra = chips(sOra), cPack = sPack ? chips(sPack) : null, cLiv = sLiv ? chips(sLiv) : null, cPart = sPart ? chips(sPart) : null;
+    // turni raggruppati per giorno: si sceglie il giorno preciso
+    var cOra = chips(sOra), pianoOra = cOra._draw;
+    cOra._draw = function(){
+      pianoOra();
+      var gruppi = {}, ordine = [], resto = [];
+      $$('button', cOra).forEach(function(b){ var p = b.dataset.v.split(' · ');
+        if(GIORNI.indexOf(p[0]) >= 0 && p.length > 1){ if(!gruppi[p[0]]){ gruppi[p[0]] = []; ordine.push(p[0]); } b.setAttribute('aria-label', b.dataset.v); b.textContent = p.slice(1).join(' · '); gruppi[p[0]].push(b); } else resto.push(b); });
+      cOra.classList.toggle('per-giorno', !!ordine.length); if(!ordine.length) return;
+      cOra.innerHTML = '';
+      ordine.forEach(function(g){ var r = el('div', 'g-riga', '<b>' + g + '</b>'), s = el('div', 'g-ore'); gruppi[g].forEach(function(b){ s.appendChild(b); }); r.appendChild(s); cOra.appendChild(r); });
+      resto.forEach(function(b){ cOra.appendChild(b); });
+    };
+    cOra._draw();
+    cOra.addEventListener('click', function(){ cOra._draw(); err.hidden = true; });
+    var cPack = sPack ? chips(sPack) : null, cLiv = sLiv ? chips(sLiv) : null, cPart = sPart ? chips(sPart) : null;
     steps[1].appendChild(sezione('Giorno e orario', cOra));
     var blkPack = cPack ? sezione('Formula', cPack) : null; if(blkPack) steps[1].appendChild(blkPack);
     if(cLiv) steps[1].appendChild(sezione('Il tuo livello', cLiv));
@@ -246,6 +269,7 @@
     sCorso.addEventListener('change', function(){ setTimeout(function(){ cOra._draw(); if(cPack) cPack._draw(); aggiorna(); }, 0); });
     function controlla(n){
       if(n === 1 && !sCorso.value) return 'Scegli il corso o l\'attività.';
+      if(n === 2 && !sOra.value) return 'Scegli il giorno e l\'orario, oppure “Da concordare con la segreteria”.';
       if(n === 3){ if(!q('nome').value.trim()) return 'Scrivi nome e cognome.'; if(q('telefono').value.replace(/\D/g, '').length < 6) return 'Scrivi un numero di telefono valido.'; if(priv && !priv.checked) return 'Per inviare serve il consenso alla privacy.'; }
       return '';
     }
@@ -277,7 +301,7 @@
     $$('li', prog).forEach(function(li){ li.addEventListener('click', function(){ var p = +li.dataset.p; if(p < step || !controlla(step)) vai(p); }); });
     $('[data-pw-riep]', f).addEventListener('click', function(e){ var b = e.target.closest('[data-vai]'); if(b) vai(+b.dataset.vai); });
     $('[data-pw-wa]', f).addEventListener('click', function(){
-      var e = controlla(1) || controlla(3); if(e){ err.textContent = e; err.hidden = false; return; }
+      var e = controlla(1) || controlla(2) || controlla(3); if(e){ err.textContent = e; err.hidden = false; return; }
       if(waBtn){ if(f.requestSubmit) f.requestSubmit(waBtn); else waBtn.click(); }
       $('[data-pw-ok]', f).hidden = false;
     });

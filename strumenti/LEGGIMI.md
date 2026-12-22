@@ -7,5 +7,8 @@ riquadri "Novità" della home e buono regalo dopo la scadenza di Natale.
 
     python3 strumenti/aggiorna.py . corsi.json workshop.json sito.json [AAAA-MM-GG]
 
+Se accanto a corsi.json c'è chiusure.json (documento config/chiusure del Registro), i giorni di chiusura
+finiscono in config.json e il calendario del sito li mostra come chiusi.
+
 Non tocca grafica, testi descrittivi e prezzi dei corsi (che nel Registro non ci sono).
 Rieseguirlo con gli stessi dati non cambia nulla.

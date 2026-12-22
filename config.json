@@ -1,5 +1,97 @@
 {
  "avviso": null,
+ "chiusure": [
+  {
+   "al": "2026-12-25",
+   "dal": "2026-12-25",
+   "festa": true,
+   "nome": "Natale"
+  },
+  {
+   "al": "2026-12-26",
+   "dal": "2026-12-26",
+   "festa": true,
+   "nome": "Santo Stefano"
+  },
+  {
+   "al": "2027-01-01",
+   "dal": "2027-01-01",
+   "festa": true,
+   "nome": "Capodanno"
+  },
+  {
+   "al": "2027-01-06",
+   "dal": "2027-01-06",
+   "festa": true,
+   "nome": "Epifania"
+  },
+  {
+   "al": "2027-03-28",
+   "dal": "2027-03-28",
+   "festa": true,
+   "nome": "Pasqua"
+  },
+  {
+   "al": "2027-03-29",
+   "dal": "2027-03-29",
+   "festa": true,
+   "nome": "Lunedì dell’Angelo"
+  },
+  {
+   "al": "2027-04-25",
+   "dal": "2027-04-25",
+   "festa": true,
+   "nome": "Festa della Liberazione"
+  },
+  {
+   "al": "2027-05-01",
+   "dal": "2027-05-01",
+   "festa": true,
+   "nome": "Festa del Lavoro"
+  },
+  {
+   "al": "2027-06-02",
+   "dal": "2027-06-02",
+   "festa": true,
+   "nome": "Festa della Repubblica"
+  },
+  {
+   "al": "2027-06-29",
+   "dal": "2027-06-29",
+   "festa": true,
+   "nome": "Santi Pietro e Paolo"
+  },
+  {
+   "al": "2027-08-15",
+   "dal": "2027-08-15",
+   "festa": true,
+   "nome": "Ferragosto"
+  },
+  {
+   "al": "2027-11-01",
+   "dal": "2027-11-01",
+   "festa": true,
+   "nome": "Ognissanti"
+  },
+  {
+   "al": "2027-12-08",
+   "dal": "2027-12-08",
+   "festa": true,
+   "nome": "Immacolata"
+  },
+  {
+   "al": "2027-12-25",
+   "dal": "2027-12-25",
+   "festa": true,
+   "nome": "Natale"
+  },
+  {
+   "al": "2027-12-26",
+   "dal": "2027-12-26",
+   "festa": true,
+   "nome": "Santo Stefano"
+  }
+ ],
  "corsiOff": [],
  "home": {
   "sottotitolo": "",

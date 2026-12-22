@@ -43,13 +43,23 @@
   // filtri (corsi e gallery)
   document.querySelectorAll('[data-filter]').forEach(function(g){
     var box=document.querySelector(g.dataset.filter),attr=g.dataset.attr,all=g.dataset.all,cnt=document.getElementById('gCount');
+    // gallery: poche foto alla volta, con "Vedi altre"; in "Tutto" le foto sono mescolate tra i temi
+    var passo=box.id==='masonry'?20:0,lim=passo,ora=all,piu=null;
+    if(passo){
+      var gr={},ord=[];[].forEach.call(box.children,function(el){var k=el.dataset[attr];if(!gr[k]){gr[k]=[];ord.push(k)}gr[k].push(el)});
+      for(var gi=0,resta=true;resta;gi++){resta=false;ord.forEach(function(k){if(gr[k][gi]){box.appendChild(gr[k][gi]);resta=true}})}
+      piu=document.createElement('button');piu.type='button';piu.className='btn g-piu';piu.dataset.gc='gallery-altre';
+      piu.addEventListener('click',function(){lim+=passo;apply(ora)});
+      box.parentNode.insertBefore(piu,box.nextSibling);
+    }
     function apply(f){
       g.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.f===f)});
-      var n=0;[].forEach.call(box.children,function(el){var ok=f===all||el.dataset[attr]===f;el.hidden=!ok;if(ok)n++});
-      if(cnt) cnt.textContent=n+' foto';
+      var n=0;[].forEach.call(box.children,function(el){var ok=f===all||el.dataset[attr]===f;if(ok)n++;el.hidden=!ok||(passo>0&&n>lim)});
+      if(cnt) cnt.textContent=passo&&n>lim?lim+' di '+n+' foto':n+' foto';
+      if(piu){piu.hidden=n<=lim;piu.textContent='Vedi altre foto ('+(n-lim)+')'}
     }
-    g.addEventListener('click',function(e){var b=e.target.closest('button'); if(b) apply(b.dataset.f)});
-    var h=(location.hash||'').slice(1); if(h && g.querySelector('[data-f="'+h+'"]')) apply(h);
+    g.addEventListener('click',function(e){var b=e.target.closest('button'); if(b){lim=passo;ora=b.dataset.f;apply(ora)}});
+    var h=(location.hash||'').slice(1); if(h && g.querySelector('[data-f="'+h+'"]')){ora=h;apply(h)} else if(passo) apply(all);
   });
 
   // modulo prenotazione: turni e pacchetti in base al corso
@@ -58,7 +68,7 @@
     var c=f.querySelector('[data-corso]'),o=f.querySelector('[data-orario]'),p=f.querySelector('[data-pack]');
     c.addEventListener('change',function(){
       var x={s:[],p:[]}; try{x=JSON.parse(c.selectedOptions[0].dataset.x||'{}')}catch(e){}
-      o.innerHTML=''; (x.s||[]).forEach(function(s){o.appendChild(opt(s))}); o.appendChild(opt('Da concordare con la segreteria'));
+      o.innerHTML=''; if((x.s||[]).length>1){var v=opt('Scegli il giorno');v.value='';o.appendChild(v)} (x.s||[]).forEach(function(s){o.appendChild(opt(s))}); o.appendChild(opt('Da concordare con la segreteria'));
       p.innerHTML=''; p.appendChild(opt('Vorrei un consiglio')); (x.p||[]).forEach(function(s){p.appendChild(opt(s))});
     });
   });

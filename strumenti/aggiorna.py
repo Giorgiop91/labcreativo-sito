@@ -6,6 +6,8 @@ Uso: python3 strumenti/aggiorna.py CARTELLA_SITO corsi.json workshop.json sito.j
 - corsi.json: documento config/corsi del Registro (oggetto con "lista")
 - workshop.json: lista [{"id": ..., "data": {...}}] della collezione workshop
 - sito.json: documento config/sito del Registro
+- chiusure.json (facoltativo, nella stessa cartella di corsi.json): documento config/chiusure del Registro;
+  se manca, restano le chiusure gia' presenti in config.json
 Il Registro guida sempre: orari, workshop, prezzi dei workshop e date vengono da li'.
 Stampa le pagine cambiate. Non tocca grafica e testi descrittivi.
 """
@@ -102,6 +104,41 @@ def gruppi(fasce):
             slots.append(t)
         out.append((etich, slots))
     return out
+
+
+# ---------- giorni di chiusura (Registro -> Calendario -> Festivita' e chiusure) ----------
+FESTE = [('01-01', 'Capodanno'), ('01-06', 'Epifania'), ('04-25', 'Festa della Liberazione'), ('05-01', 'Festa del Lavoro'),
+         ('06-02', 'Festa della Repubblica'), ('06-29', 'Santi Pietro e Paolo'), ('08-15', 'Ferragosto'), ('11-01', 'Ognissanti'),
+         ('12-08', 'Immacolata'), ('12-25', 'Natale'), ('12-26', 'Santo Stefano')]
+
+
+def pasqua(y):
+    a, b, c = y % 19, y // 100, y % 100
+    e, f = b % 4, (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - b // 4 - g + 15) % 30
+    m = (32 + 2 * e + 2 * (c // 4) - h - c % 4) % 7
+    n = (a + 11 * h + 22 * m) // 451
+    return dt.date(y, (h + m - 7 * n + 114) // 31, (h + m - 7 * n + 114) % 31 + 1)
+
+
+def chiusure(ch, oggi):
+    """Stesse regole del Registro: periodi inseriti a mano (hanno la precedenza sul nome) e, se attive, le festivita'."""
+    out = []
+    for p in ch.get('periodi') or []:
+        if not isinstance(p, dict) or not p.get('dal'):
+            continue
+        dal, al = d(p['dal']), d(p.get('al') or p['dal'])
+        if al >= oggi:
+            out.append({'dal': dal.isoformat(), 'al': al.isoformat(), 'nome': re.sub(r'\s+', ' ', p.get('nome') or '').strip()[:60]})
+    if ch.get('festivi') is not False:
+        for y in (oggi.year, oggi.year + 1):
+            pq = pasqua(y)
+            for x, n in [(d(f'{y}-{md}'), n) for md, n in FESTE] + [(pq, 'Pasqua'), (pq + dt.timedelta(days=1), 'Lunedì dell’Angelo')]:
+                if x >= oggi:
+                    out.append({'dal': x.isoformat(), 'al': x.isoformat(), 'nome': n, 'festa': True})
+    # prima i periodi, poi le feste: main/ux.js usa la prima voce che contiene il giorno
+    return sorted(out, key=lambda x: (bool(x.get('festa')), x['dal']))
 
 
 def sostituisci(s, pat, nuovo, flags=re.S):
@@ -233,7 +270,14 @@ def main():
         return h + '</div>'
 
     def scelte(nome):
-        return [f"{etich} · {t}" for etich, slots in gruppi(attivi.get(nome, [])) for t in slots]
+        # un turno per riga, con il suo giorno: chi prenota sceglie il giorno preciso (deciso da Giorgio il 22/12/2026)
+        out = []
+        for f in attivi.get(nome, []):
+            t = f"{GIORNI[f['g']]} · {f['i']}–{f['f']}"
+            if f['dal']:
+                t += f" · dal {f['dal'].day} {MESI[f['dal'].month - 1]}"
+            out.append(t)
+        return out
 
     def meta_turni(nome):
         sc = scelte(nome)
@@ -408,8 +452,9 @@ def main():
             nome = next((n for n, v in CORSI.items() if v[1] == val), None)
             if nome:
                 x['s'] = scelte(nome)
-            return f'<option value="{esc(val)}" data-x="{esc(json.dumps(x, ensure_ascii=False))}">'
-        s = re.sub(r'<option value="([^"]*)" data-x="([^"]*)">', dx, s)
+            return f'<option value="{esc(val)}" data-x="{esc(json.dumps(x, ensure_ascii=False))}"{m.group(3) or ""}>'
+        # anche la voce gia' selezionata nelle pagine dei singoli corsi (" selected")
+        s = re.sub(r'<option value="([^"]*)" data-x="([^"]*)"( selected)?>', dx, s)
         # modulo: workshop
         if 'Workshop – prossimo evento' in s:
             s = re.sub(r'<option value="([^"]*)" data-x="[^"]*"( data-reg="ws")?>[^<]*</option>',
@@ -499,6 +544,11 @@ def main():
         'home': {'titolo': _testo(hm.get('titolo'), 90), 'sottotitolo': _testo(hm.get('sottotitolo'), 400)},
     }
     pc = os.path.join(cart, 'config.json')
+    fch = os.path.join(os.path.dirname(os.path.abspath(fc)), 'chiusure.json')
+    if os.path.exists(fch):
+        cfg['chiusure'] = chiusure(json.load(open(fch, encoding='utf-8')) or {}, oggi)
+    elif os.path.exists(pc):
+        cfg['chiusure'] = json.load(open(pc, encoding='utf-8')).get('chiusure') or []
     nuovo_cfg = json.dumps(cfg, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
     vecchio_cfg = open(pc, encoding='utf-8').read() if os.path.exists(pc) else ''
     if nuovo_cfg != vecchio_cfg:
