@@ -405,7 +405,7 @@
   var hb = $('.hero-bg');
   if(hb){
     var ims = $$('img', hb), k = 0, ferma = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var carica = function(){ ims.forEach(function(i){ if(i.dataset.src){ i.src = i.dataset.src; i.removeAttribute('data-src'); } }); };
+    var carica = function(){ $$('source[data-srcset]', hb).forEach(function(s){ s.srcset = s.dataset.srcset; s.removeAttribute('data-srcset'); }); ims.forEach(function(i){ if(i.dataset.src){ i.src = i.dataset.src; i.removeAttribute('data-src'); } }); };
     if(document.readyState === 'complete') setTimeout(carica, 600); else window.addEventListener('load', function(){ setTimeout(carica, 600); });
     if(!ferma && ims.length > 1) setInterval(function(){
       var n = (k + 1) % ims.length; if(!ims[n].complete || !ims[n].naturalWidth) return;
