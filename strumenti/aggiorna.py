@@ -30,6 +30,17 @@ CORSI = {
 WS_FISSI = ('Workshop – prossimo evento', 'Laboratorio o corso personalizzato')
 WA = '393881626760'
 FASCE_OFF = {}
+# pagina dei corsi serali: foto e frase di ogni corso (orari e prezzi arrivano dal Registro)
+SERALI = {
+    'Cucito': ('cucito-05', 'Per chi parte da zero: impari a usare la macchina e cuci le tue prime borse e pochette.'),
+    'Sartoria': ('sartoria-giacca', 'Dal cartamodello al capo finito: ognuna realizza il vestito che ha in mente, al suo ritmo.'),
+    'Riparazioni sartoriali': ('riparazioni-01', 'Orli, zip e piccole modifiche: impari a sistemare da sola i tuoi capi.'),
+    'Uncinetto': ('poster-uncinetto', 'Dai primi punti ai progetti più elaborati, con un percorso su misura.'),
+    'Amigurumi': ('poster-amigurumi', 'Pupazzi, animaletti e piccoli oggetti tridimensionali all\'uncinetto.'),
+    'Ricamo': ('ricamo-04', 'Ago, filo e telaio: i punti della tradizione per decorare tessuti e capi in chiave moderna.'),
+    'Acquerello': ('poster-acquerello-dipinto', 'Acqua, colore e carta: impari a dosarli e dipingi fin dai primi incontri.'),
+    'Pittura ad olio': ('pittura-05', 'Tela, colore e pennelli, con un percorso seguito passo dopo passo.'),
+}
 
 
 def esc(t):
@@ -287,6 +298,46 @@ def main():
             return sc[0].replace(' · ', ' ', 1)
         return f'{len(sc)} turni a scelta'
 
+    def serali():
+        """Pagina corsi-serali-roma.html: turni dal lunedi' al venerdi' che iniziano dalle 18:00, con prezzi dal listino."""
+        voci = {}
+        for nome, fa in attivi.items():
+            l = [f for f in fa if f['g'] <= 5 and f['i'] >= '18:00']
+            if l and nome in CORSI:
+                voci[nome] = l
+        if not voci:
+            return ('<section id="corsi-sera"><div class="wrap"><p class="lead">In questo momento non ci sono turni serali aperti. '
+                    '<a href="corsi.html">Guarda tutti i corsi</a> o scrivici: ti avvisiamo appena partono.</p></div></section>')
+        listino = (sito.get('listino') or {}).get('corsi') or {}
+
+        def quota(nome):
+            for v in (listino.get(nome) or {}).get('voci') or []:
+                if isinstance(v, dict) and float(v.get('prezzo') or 0) > 0:
+                    return f'<p class="ser-q"><b>{esc(_eur(v["prezzo"]))}</b><span>{esc((v.get("voce") or "").strip())}</span></p>'
+            return ''
+        # il corso con piu' turni serali per primo
+        ordine = sorted(voci, key=lambda n: (-len(voci[n]), list(CORSI).index(n)))
+        schede = ''
+        for n in ordine:
+            pg, voce, _ = CORSI[n]
+            foto, frase = SERALI.get(n, ('lab-sala', ''))
+            turni = ''.join(f"<li><b>{GIORNI[f['g']]}</b> {f['i']}–{f['f']}" + (f" <small>dal {f['dal'].day} {MESI[f['dal'].month - 1]}</small>" if f['dal'] else '') + '</li>' for f in voci[n])
+            schede += (f'<article class="ser-c"><a class="ser-f" href="{pg}" tabindex="-1" aria-hidden="true"><img src="img/foto/{foto}.jpg" alt="" loading="lazy"></a>'
+                       f'<div class="ser-t"><h3><a href="{pg}">{esc(voce)}</a></h3>' + (f'<p>{esc(frase)}</p>' if frase else '') +
+                       f'<ul class="ser-o">{turni}</ul>{quota(n)}'
+                       f'<div class="ctas"><a class="btn" href="{pg}#prenota">Prenota</a><a class="btn ghost" href="{pg}">Scopri il corso</a></div></div></article>')
+        giorni = ''
+        for g in range(1, 6):
+            l = sorted([(f['i'], f['f'], n) for n in voci for f in voci[n] if f['g'] == g])
+            if l:
+                giorni += f'<li><b>{GIORNI[g]}</b><span>' + ''.join(f'<a href="{CORSI[n][0]}">{esc(CORSI[n][2])} <i>{i}–{f}</i></a>' for i, f, n in l) + '</span></li>'
+        inizio = min(f['i'] for l in voci.values() for f in l)
+        fine = max(f['f'] for l in voci.values() for f in l)
+        return (f'<section id="corsi-sera" style="padding-top:40px"><div class="wrap"><span class="eyebrow">Dalle {inizio} alle {fine}</span>'
+                f'<h2 class="h-sec" style="margin-top:14px">I corsi della <em>sera</em></h2><div class="ser-l">{schede}</div></div></section>'
+                f'<section class="persone"><div class="wrap"><span class="eyebrow">Quando sei libera?</span>'
+                f'<h2 class="h-sec" style="margin-top:14px">Scegli la tua <em>serata</em></h2><ul class="ser-g">{giorni}</ul></div></section>')
+
     def ws_testo_data(w):
         x = d(w['data'])
         t = data_lunga(x)
@@ -467,6 +518,9 @@ def main():
                 xx = {"s": [ws_testo_data(w)], "p": ["Workshop / evento singolo"]}
                 nuove += f'<option value="{esc(val)}" data-x="{esc(json.dumps(xx, ensure_ascii=False))}" data-reg="ws">{esc(val)}</option>'
             s = s.replace('<option value="Workshop – prossimo evento"', nuove + '<option value="Workshop – prossimo evento"', 1)
+        # pagina dei corsi serali
+        if f == 'corsi-serali-roma.html':
+            s = re.sub(r'(<!-- SERALI:[^>]*-->\n).*?(<!-- /SERALI -->)', lambda m: m.group(1) + serali() + '\n' + m.group(2), s, count=1, flags=re.S)
         # pagina workshop
         if f == 'workshop.html':
             arts = re.findall(r'<article class="ws[^"]*"[^>]*>.*?</article>', s, re.S)
