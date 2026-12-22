@@ -1197,3 +1197,8 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
 .ser-foto{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ser-foto img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
 @media (max-width:980px){.ser-l{grid-template-columns:1fr}}
 @media (max-width:700px){.ser-due{grid-template-columns:1fr}.ser-c{grid-template-columns:1fr}.ser-f{min-height:0;aspect-ratio:16/9}.ser-g li{grid-template-columns:92px 1fr}}
+
+/* tasti dei corsi sotto la foto della home (al posto della striscia che scorreva) */
+.corsi-rapidi{background:#F6E9DC;padding:18px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.corsi-rapidi a{border:1.5px solid var(--marrone);color:var(--marrone-d);background:var(--panna);border-radius:99px;padding:10px 15px;text-decoration:none;font:700 14px/1.2 var(--f-body);transition:background .2s,color .2s}
+.corsi-rapidi a:hover,.corsi-rapidi a:focus-visible,.corsi-rapidi a:active{background:var(--marrone);color:var(--panna)}
