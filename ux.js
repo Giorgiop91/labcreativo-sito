@@ -401,36 +401,16 @@
     gc('da-' + PAG.replace('.html', ''));
   }, true);
 
-  // ---------- apertura della home: video breve (mani al lavoro); se non può partire, foto del laboratorio che si alternano ----------
+  // ---------- apertura della home: foto vere del laboratorio che si alternano ----------
   var hb = $('.hero-bg');
   if(hb){
-    var ims = $$('img', hb), k = 0, giro = 0, conn = navigator.connection || {};
-    var ferma = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var risparmio = conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '');
-    var foto = function(){
-      if(giro || ferma) return;
-      ims.forEach(function(i){ if(i.dataset.src){ i.src = i.dataset.src; i.removeAttribute('data-src'); } });
-      giro = setInterval(function(){
-        var n = (k + 1) % ims.length; if(!ims[n].complete || !ims[n].naturalWidth) return;
-        ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
-      }, 5500);
-    };
-    var video = function(){
-      if(ferma || risparmio) return;   // resta la foto ferma
-      var v = document.createElement('video');
-      v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto'; v.tabIndex = -1;
-      v.src = 'img/video/apertura-' + (window.matchMedia('(min-width:701px)').matches ? 'computer' : 'telefono') + '.mp4';
-      v.addEventListener('playing', function(){ v.classList.add('on'); });
-      v.addEventListener('error', function(){ v.remove(); foto(); });
-      hb.appendChild(v);
-      var p = v.play(); if(p && p.catch) p.catch(function(e){ if(e && e.name === 'NotAllowedError'){ v.remove(); foto(); } });
-      // fuori dallo schermo il video si ferma, per non consumare batteria
-      if('IntersectionObserver' in window) new IntersectionObserver(function(e){ if(!v.isConnected) return; if(e[0].isIntersecting){ var q = v.play(); if(q && q.catch) q.catch(function(){}); } else v.pause(); }).observe(hb);
-      var stop = el('button', 'hero-pausa', '❚❚'); stop.type = 'button'; stop.setAttribute('aria-label', 'Ferma il video');
-      stop.addEventListener('click', function(){ v.remove(); stop.remove(); }); hb.parentNode.appendChild(stop);
-      v.addEventListener('error', function(){ stop.remove(); });
-    };
-    if(document.readyState === 'complete') setTimeout(video, 300); else window.addEventListener('load', function(){ setTimeout(video, 300); });
+    var ims = $$('img', hb), k = 0, ferma = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var carica = function(){ ims.forEach(function(i){ if(i.dataset.src){ i.src = i.dataset.src; i.removeAttribute('data-src'); } }); };
+    if(document.readyState === 'complete') setTimeout(carica, 600); else window.addEventListener('load', function(){ setTimeout(carica, 600); });
+    if(!ferma && ims.length > 1) setInterval(function(){
+      var n = (k + 1) % ims.length; if(!ims[n].complete || !ims[n].naturalWidth) return;
+      ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
+    }, 5500);
   }
 
   // ---------- sezioni con foto in sottofondo che si alternano ----------

@@ -1175,11 +1175,7 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
   .grid-corsi .badge-new{font-size:9px;letter-spacing:.06em;padding:4px 8px;top:8px;left:8px}
 }
 
-/* ===== 22/12/2026: video in apertura e pagina dei corsi serali ===== */
-.hero-bg picture{position:absolute;inset:0}
-.hero-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
-.hero-bg video.on{opacity:1}
-.hero-pausa{position:absolute;right:16px;top:14px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(38,20,14,.45);color:#fff;font-size:10px;line-height:1;cursor:pointer;z-index:2}
+/* ===== 22/12/2026: pagina dei corsi serali ===== */
 .ser-link{font-weight:700;color:var(--fucsia)}
 .ser-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:32px}
 .ser-c{display:grid;grid-template-columns:38% 1fr;background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 14px 34px -24px rgba(35,32,29,.5)}
