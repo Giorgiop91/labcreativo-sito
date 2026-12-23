@@ -12,3 +12,6 @@ finiscono in config.json e il calendario del sito li mostra come chiusi.
 
 Non tocca grafica, testi descrittivi e prezzi dei corsi (che nel Registro non ci sono).
 Rieseguirlo con gli stessi dati non cambia nulla.
+
+Modulo di prenotazione: un corso del Registro senza pagina sul sito entra da solo nel modulo con i suoi turni
+(voci `data-reg="corso"`); un corso chiuso o senza orari resta nell'HTML ma `ux.js` non lo propone finché non riapre.

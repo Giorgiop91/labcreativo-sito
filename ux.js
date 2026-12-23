@@ -204,7 +204,9 @@
     function voci(){ return [].slice.call(sCorso.options).filter(function(o){ return o.value && o.value !== 'Da decidere insieme'; }); }
     function eWs(o){ return o.dataset.reg === 'ws' || /^workshop/i.test(o.value); }
     function eCorso(o){ return !eWs(o) && !/personalizzato|gift card/i.test(o.value); }
-    function haProva(o){ return eCorso(o) && (dati(o).p || []).some(function(p){ return /prova gratuita/i.test(p); }); }
+    // corso chiuso o senza orari nel Registro: non si propone finché non ha di nuovo dei turni
+    function aperto(o){ return (dati(o).s || []).length > 0; }
+    function haProva(o){ return eCorso(o) && aperto(o) && (dati(o).p || []).some(function(p){ return /prova gratuita/i.test(p); }); }
     function richiesta(t){ return [].slice.call(sRich.options).filter(function(o){ return TIPI[t].test(o.textContent) && (t !== 'ws' || /prenotazione/i.test(o.textContent)); })[0]; }
     function cerca(v){ return voci().filter(function(o){ return o.value === v; })[0]; }
     function giftOk(){ var a = $('footer a[href="gift-card.html"]'), li = a && a.closest('li'); return !!a && !(li || a).hidden; }
@@ -223,9 +225,9 @@
         var h, prova = richiesta('prova');
         if(fisso){
           var o = cerca(fisso);
-          h = titolo('Cosa vuoi fare?') + scelta('corso', 'Iscrivermi al corso', fisso) +
+          h = titolo('Cosa vuoi fare?') + (o && !aperto(o) ? '' : scelta('corso', 'Iscrivermi al corso', fisso)) +
             (prova && o && haProva(o) ? scelta('prova', 'Fare una prova gratuita', 'Se continui, conta come prima lezione') : '') +
-            scelta('info', 'Chiedere informazioni', 'Ti rispondiamo su WhatsApp') + scelta('altri', 'Vedere gli altri corsi');
+            (o && !aperto(o) ? scelta('info', 'Essere avvisata/o quando riparte', 'Al momento non ci sono turni') : scelta('info', 'Chiedere informazioni', 'Ti rispondiamo su WhatsApp')) + scelta('altri', 'Vedere gli altri corsi');
         } else {
           var P = voci().filter(haProva).map(function(o){ return o.value.replace(/ per adulti/i, ''); });
           h = titolo('Cosa vuoi fare?') + scelta('corso', 'Seguire un corso', 'Una lezione a settimana, scegli tu il turno') +
@@ -239,7 +241,8 @@
           (giftOk() ? '<a class="sp-op" href="gift-card.html"><span><b>Voglio regalare un corso</b><small>Crea la Gift Card</small></span>' + FR + '</a>' : '');
       },
       corso: function(){
-        var L = voci().filter(tipo === 'ws' ? eWs : tipo === 'prova' ? haProva : eCorso);
+        var L = voci().filter(tipo === 'ws' ? eWs : tipo === 'prova' ? haProva : function(o){ return eCorso(o) && aperto(o); });
+        if(!L.length && tipo !== 'ws') L = voci().filter(eCorso);
         return titolo(tipo === 'ws' ? 'Quale workshop?' : 'Quale corso?') + L.map(function(o){
           if(tipo === 'ws'){ var p = o.value.split(' – '), s = (dati(o).s || [])[0] || ''; return scelta(o.value, /prossimo evento/i.test(o.value) ? 'I prossimi' : p[0].replace(/^Workshop di /, ''), /prossimo evento/i.test(o.value) ? 'Avvisatemi quando ci sono nuove date' : s); }
           return scelta(o.value, o.value, giorni(o));

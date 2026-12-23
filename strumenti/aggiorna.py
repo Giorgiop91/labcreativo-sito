@@ -517,7 +517,14 @@ def main():
                 val = f"{w['titolo']} – {data_lunga(d(w['data'])).lower()}"
                 xx = {"s": [ws_testo_data(w)], "p": ["Workshop / evento singolo"]}
                 nuove += f'<option value="{esc(val)}" data-x="{esc(json.dumps(xx, ensure_ascii=False))}" data-reg="ws">{esc(val)}</option>'
-            s = s.replace('<option value="Workshop – prossimo evento"', nuove + '<option value="Workshop – prossimo evento"', 1)
+            # corsi del Registro che non hanno ancora una pagina sul sito: entrano nel modulo con i loro turni
+            s = re.sub(r'<option value="[^"]*" data-x="[^"]*" data-reg="corso">[^<]*</option>', '', s)
+            extra = ''
+            for n in attivi:
+                if n not in CORSI and n not in WS_FISSI:
+                    xx = {"s": scelte(n), "p": []}
+                    extra += f'<option value="{esc(n)}" data-x="{esc(json.dumps(xx, ensure_ascii=False))}" data-reg="corso">{esc(n)}</option>'
+            s = s.replace('<option value="Workshop – prossimo evento"', extra + nuove + '<option value="Workshop – prossimo evento"', 1)
         # pagina dei corsi serali
         if f == 'corsi-serali-roma.html':
             s = re.sub(r'(<!-- SERALI:[^>]*-->\n).*?(<!-- /SERALI -->)', lambda m: m.group(1) + serali() + '\n' + m.group(2), s, count=1, flags=re.S)
