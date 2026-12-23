@@ -11,7 +11,7 @@ Uso: python3 strumenti/aggiorna.py CARTELLA_SITO corsi.json workshop.json sito.j
 Il Registro guida sempre: orari, workshop, prezzi dei workshop e date vengono da li'.
 Stampa le pagine cambiate. Non tocca grafica e testi descrittivi.
 """
-import sys, os, re, json, html, datetime as dt
+import sys, os, re, json, html, urllib.parse, datetime as dt
 
 GIORNI = {1: 'Lunedì', 2: 'Martedì', 3: 'Mercoledì', 4: 'Giovedì', 5: 'Venerdì', 6: 'Sabato', 7: 'Domenica'}
 MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto',
@@ -41,6 +41,19 @@ SERALI = {
     'Acquerello': ('poster-acquerello-dipinto', 'Acqua, colore e carta: impari a dosarli e dipingi fin dai primi incontri.'),
     'Pittura ad olio': ('pittura-05', 'Tela, colore e pennelli, con un percorso seguito passo dopo passo.'),
 }
+
+# home: foto di ogni corso, punto da tenere nell'inquadratura, fino a quando mostrare "Nuovo"
+HOME = {
+    'Sartoria': ('sartoria-giacca-640', '50% 20%', ''),
+    'Cucito': ('cucito-05', '50% 55%', ''),
+    'Riparazioni sartoriali': ('riparazioni-01', '50% 50%', '2027-02-28'),
+    'Uncinetto': ('poster-uncinetto', '40% 50%', ''),
+    'Amigurumi': ('poster-amigurumi-640', '8% 50%', '2027-01-31'),
+    'Ricamo': ('ricamo-04-640', '85% 15%', ''),
+    'Acquerello': ('poster-acquerello-dipinto', '50% 50%', ''),
+    'Pittura ad olio': ('pittura-05-640', '65% 50%', ''),
+}
+FRECCIA = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
 
 
 def esc(t):
@@ -298,6 +311,66 @@ def main():
             return sc[0].replace(' · ', ' ', 1)
         return f'{len(sc)} turni a scelta'
 
+    def home_giorni(nome):
+        fa = attivi[nome]
+        gs = sorted({x['g'] for x in fa})
+        if len(fa) == 1:
+            t = f"{GIORNI[fa[0]['g']]} {fa[0]['i']}–{fa[0]['f']}"
+        elif len(gs) >= 4 and gs[-1] - gs[0] == len(gs) - 1:
+            t = f"Dal {GIORNI[gs[0]].lower()} al {GIORNI[gs[-1]].lower()}, {len(fa)} turni"
+        else:
+            t = unisci_giorni(gs)
+        if all(x['dal'] for x in fa):
+            x = min(x['dal'] for x in fa)
+            t += f", dal {x.day} {MESI[x.month - 1]}"
+        return t
+
+    def home_corsi():
+        def leggi(n):
+            q = os.path.join(cart, n)
+            return open(q, encoding='utf-8').read() if os.path.exists(q) else ''
+        schede = leggi('corsi.html')  # gia' aggiornata: viene prima di index.html in ordine alfabetico
+        out = ''
+        for nome in list(CORSI) + [n for n in attivi if n not in CORSI]:
+            if nome not in attivi:
+                continue
+            foto, punto, nuovo = HOME.get(nome, ('lab-sala-640', '50% 60%', ''))
+            segni = prezzo = ''
+            if nome in CORSI:
+                pg, voce, _ = CORSI[nome]
+                m = re.search(r'<a class="card-c" href="' + re.escape(pg) + r'"[^>]*>(?:(?!</a>).)*?<span class="prezzo-mini">(.*?)</span>\s*(?:</|<)', schede, re.S)
+                prezzo = html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() if m else ''
+                pag = leggi(pg)
+                n = re.search(r'<div class="cifra">.*?<small>[^<]*?(\d+ (?:lezioni|incontri))', pag, re.S)
+                if prezzo and n:
+                    prezzo += ', ' + n.group(1)
+                if 'data-prova' in pag:
+                    segni += '<i data-prova>Prova gratuita</i>'
+            else:
+                pg, voce = 'prenota.html?corso=' + urllib.parse.quote(nome), nome
+            if nuovo and oggi <= d(nuovo):
+                segni += f'<i data-until="{nuovo}">Nuovo</i>'
+            out += (f'<a class="hm-c" href="{esc(pg)}"><img src="img/foto/{foto}.jpg" alt="" width="96" height="96" loading="lazy" style="object-position:{punto}">'
+                    f'<span class="hm-t"><b>{esc(voce)}</b>{segni}<small>{esc(home_giorni(nome))}</small>' + (f'<strong>{esc(prezzo)}</strong>' if prezzo else '') + f'</span>{FRECCIA}</a>\n')
+        return out.rstrip('\n')
+
+    def home_ws():
+        l = [w for w in wss if ws_stato(w) != 'Completo'][:5]
+        if not l:
+            return ''
+        pag = open(pw, encoding='utf-8').read() if os.path.exists(pw) else ''
+        date = [d(w['data']) for w in l]
+        mesi = {x.month for x in date}
+        tit = f"Workshop di {MESI[date[0].month - 1]}" if len(mesi) == 1 else 'I prossimi workshop'
+        sotto = 'Il sabato al Lab, un progetto da portare a casa.' if all(x.isoweekday() == 6 for x in date) else 'Poche ore al Lab, un progetto da portare a casa.'
+        righe = ''
+        for w, x in zip(l, date):
+            m = re.search(r'id="ws-([^"]+)" data-ws="' + re.escape(w['id']) + '"', pag)
+            t = re.sub(r'^Workshop (di |del |della )?', '', w['titolo'], flags=re.I).strip()
+            righe += (f'<a class="hm-w" href="workshop.html#ws-{m.group(1) if m else w["id"]}" data-until="{w["data"]}"><b>{x.day}' + (f'<small>{MESI[x.month - 1][:3]}</small>' if len(mesi) > 1 else '')
+                      + f'</b><span>{esc(t[:1].upper() + t[1:])}</span>{FRECCIA}</a>\n')
+        return (f'<section class="hm-ws"><div class="wrap"><h2>{tit}</h2><p>{sotto}</p>\n<div class="hm-wl">{righe}</div></div></section>')
+
     def serali():
         """Pagina corsi-serali-roma.html: turni dal lunedi' al venerdi' che iniziano dalle 18:00, con prezzi dal listino."""
         voci = {}
@@ -552,40 +625,10 @@ def main():
             elif nuovi:
                 s = s.replace('<div class="ws-list"></div>', '<div class="ws-list">' + ''.join(nuovi) + '</div>')
             s = sostituisci(s, r'<nav class="arrivo ws-nav"[^>]*>.*?</nav>', nav_ws())
-        # home: novita'
+        # home: elenco dei corsi (giorni, prezzo) e prossimi workshop
         if f == 'index.html':
-            if wss:
-                mesi = []
-                for w in wss[:6]:
-                    mm = MESI[d(w['data']).month - 1]
-                    if mm not in mesi:
-                        mesi.append(mm)
-                nomi = [re.sub(r'^Workshop (di |del |della )?', '', w['titolo'], flags=re.I).strip() for w in wss[:5]]
-                nomi = [n[:1].lower() + n[1:] for n in nomi]
-                elenco = nomi[0] if len(nomi) == 1 else ', '.join(nomi[:-1]) + ' e ' + nomi[-1]
-                testo = f"{' e '.join(mesi[:2]).capitalize()}: {elenco}."
-            else:
-                testo = 'Nuovi workshop in arrivo: segui il canale WhatsApp per saperlo per prima/o.'
-            s = re.sub(r'(<a class="promo p4"[^>]*>.*?<p>).*?(</p>)', lambda m: m.group(1) + esc(testo).replace('&#x27;', "'") + m.group(2), s, count=1, flags=re.S)
-            # corso nuovo (fasce con data di partenza futura)
-            nuovo = None
-            for nome, fa in attivi.items():
-                fut = [x for x in fa if x['dal']]
-                if fut:
-                    nuovo = (nome, fut)
-                    break
-            if nuovo:
-                nome, fut = nuovo
-                parti = [f"{GIORNI[x['g']].lower()} {ora(x['i'])}–{ora(x['f'])} dal {x['dal'].day} {MESI[x['dal'].month - 1]}" for x in fut]
-                t = ', '.join(parti); t = t[:1].upper() + t[1:] + '.'
-                s = re.sub(r'(<a class="promo p2"[^>]*>.*?<p>).*?(</p>)', lambda m: m.group(1) + esc(t) + m.group(2), s, count=1, flags=re.S)
-            # buono regalo: dopo la scadenza di Natale torna il buono normale
-            sc = sito.get('scadenzaBuoni')
-            if sc and oggi > d(sc):
-                s = re.sub(r'(<a class="promo p1"[^>]*>.*?<span class="etich">).*?(</span><h3>).*?(</h3><p>).*?(</p>)',
-                           lambda m: m.group(1) + 'Gift Card' + m.group(2) + 'Regala un corso al Lab' + m.group(3) + 'Un pensiero creativo per ogni occasione: scegli il modello e personalizzalo con nome e dedica.' + m.group(4),
-                           s, count=1, flags=re.S)
-                s = re.sub(r'(<a class="promo p1"[^>]*?) data-until="[^"]*"', r'\1', s, count=1)
+            s = re.sub(r'(<!-- HOME-CORSI -->\n).*?(<!-- /HOME-CORSI -->)', lambda m: m.group(1) + home_corsi() + '\n' + m.group(2), s, count=1, flags=re.S)
+            s = re.sub(r'(<!-- HOME-WS -->\n).*?(<!-- /HOME-WS -->)', lambda m: m.group(1) + home_ws() + '\n' + m.group(2), s, count=1, flags=re.S)
         if s != o:
             open(p, 'w', encoding='utf-8').write(s)
             cambiate.append(f)

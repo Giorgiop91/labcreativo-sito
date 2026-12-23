@@ -3,7 +3,7 @@
 `aggiorna.py` allinea le pagine ai dati del Registro LabCreativo (il Registro guida sempre):
 orario settimanale, turni delle pagine corso, scelte del modulo di prenotazione, numero di turni
 nelle schede, workshop (date, orari, durata, quota, pulsanti Eventbrite e WhatsApp, posti),
-riquadri "Novità" della home e buono regalo dopo la scadenza di Natale.
+home: elenco dei corsi con giorni e prezzo, prossimi workshop (tra i segni HOME-CORSI e HOME-WS).
 
     python3 strumenti/aggiorna.py . corsi.json workshop.json sito.json [AAAA-MM-GG]
 

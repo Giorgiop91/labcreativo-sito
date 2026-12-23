@@ -1,5 +1,5 @@
 /* LabCreativo – facilità d'uso: barra in basso su telefono, riquadro informazioni dei corsi, orario filtrabile,
-   "Trova il tuo corso", prenotazione a passaggi, domande frequenti e recensioni.
+   prenotazione a passaggi, domande frequenti e recensioni.
    Lavora sopra l'HTML esistente (che aggiorna.py tiene allineato al Registro), senza cambiarne i dati. */
 (function(){
   var $ = function(s, r){ return (r||document).querySelector(s); }, $$ = function(s, r){ return [].slice.call((r||document).querySelectorAll(s)); };
@@ -132,59 +132,6 @@
     b.addEventListener('click', function(){ var c = p.classList.toggle('chiusa'); b.textContent = c ? 'Leggi di più ↓' : 'Mostra meno ↑'; });
     p.parentNode.insertBefore(b, p.nextSibling);
   });
-
-  // ---------- 4. "Trova il tuo corso" (home) ----------
-  var CORSI = [
-    {pag:'sartoria.html', nome:'Sartoria e Moda', int:['vestiti'], base:false},
-    {pag:'cucito-base.html', nome:'Cucito base', int:['vestiti','riparare'], base:true},
-    {pag:'riparazioni-sartoriali.html', nome:'Riparazioni sartoriali', int:['riparare'], base:true},
-    {pag:'uncinetto-base.html', nome:'Uncinetto', int:['uncinetto'], base:true},
-    {pag:'amigurumi.html', nome:'Amigurumi', int:['uncinetto','pupazzi'], base:true},
-    {pag:'ricamo.html', nome:'Ricamo', int:['ricamo'], base:true},
-    {pag:'acquerello.html', nome:'Acquerello per adulti', int:['dipingere'], base:true},
-    {pag:'pittura-olio.html', nome:'Pittura a olio', int:['dipingere'], base:false}
-  ];
-  var heroHome = PAG === 'index.html' && $('.hero');
-  if(heroHome && TURNI.length){
-    var D = [
-      {k:'int', q:'Cosa ti piacerebbe fare?', o:[['vestiti','Cucire e creare vestiti'],['riparare','Sistemare e riparare capi'],['uncinetto','Uncinetto'],['pupazzi','Pupazzetti all\'uncinetto'],['ricamo','Ricamare'],['dipingere','Dipingere']]},
-      {k:'liv', q:'Da dove parti?', o:[['zero','Parto da zero'],['basi','Ho già qualche base']]},
-      {k:'quando', q:'Quando sei libera?', o:[['mattina','Mattina'],['pomeriggio','Pomeriggio'],['sera','Sera'],['sabato','Sabato'],['tutte','Quando capita']]}
-    ];
-    var R = {}, passo = 0;
-    var sec = el('section', 'trova', '<div class="wrap"><span class="eyebrow">Non sai da dove iniziare?</span><h2 class="h-sec" style="margin-top:14px">Trova il tuo <em>corso</em></h2><p class="lead" style="margin-top:10px">Tre domande e ti diciamo quale corso fa per te, con i turni giusti.</p><div class="trova-box" aria-live="polite"></div></div>');
-    var dopo = $('section.corsi'); if(dopo) dopo.parentNode.insertBefore(sec, dopo); else heroHome.parentNode.insertBefore(sec, heroHome.nextSibling);
-    var tb = $('.trova-box', sec);
-    function domanda(){
-      var d = D[passo];
-      tb.innerHTML = '<div class="tr-step">Domanda ' + (passo + 1) + ' di 3</div><h3>' + d.q + '</h3><div class="tr-chips">' +
-        d.o.map(function(o){ return '<button type="button" class="btn ghost" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-        (passo ? '<button type="button" class="tr-back">← Indietro</button>' : '');
-    }
-    function risultato(){
-      gc('trova-corso-' + R.int);
-      var L = CORSI.filter(function(c){ return c.int.indexOf(R.int) >= 0; });
-      L.sort(function(a, b){ var pa = a.int[0] === R.int ? 0 : 1, pb = b.int[0] === R.int ? 0 : 1; if(R.liv === 'zero' && a.base !== b.base) return a.base ? -1 : 1; if(R.liv === 'basi' && a.base !== b.base) return a.base ? 1 : -1; return pa - pb; });
-      var html = L.map(function(c){
-        var t = TURNI.filter(function(x){ return x.pag === c.pag; });
-        if(!t.length) return '';
-        var ok = t.filter(function(x){ return R.quando === 'tutte' || (R.quando === 'sabato' ? x.g === 5 : x.fascia === R.quando && x.g !== 5) || (R.quando !== 'sabato' && x.g === 5 && x.fascia === R.quando); });
-        var mostra = (ok.length ? ok : t).slice(0, 4);
-        return '<div class="tr-card"><h4>' + esc(c.nome) + '</h4><p class="tr-t">' + (ok.length ? 'Turni per te: ' : 'Nessun turno in quella fascia, ma ci sono: ') +
-          mostra.map(function(x){ return esc(x.giorno.toLowerCase() + ' ' + x.ora.replace(/·.*$/, '').trim()); }).join(', ') + (t.length > mostra.length && ok.length === mostra.length ? '' : '') + '</p>' +
-          '<div class="tr-b"><a class="btn" href="' + c.pag + '#prenota">Prenota</a><a class="btn ghost" href="' + c.pag + '">Scopri il corso</a></div></div>';
-      }).filter(Boolean).slice(0, 2).join('');
-      tb.innerHTML = '<div class="tr-step">Ecco cosa ti consigliamo</div>' + (html || '<p>Per questo interesse al momento non ci sono turni aperti. <a href="https://wa.me/393881626760" target="_blank" rel="noopener">Scrivici</a> e ti avvisiamo appena partono.</p>') +
-        '<button type="button" class="tr-back" data-ricomincia>↺ Ricomincia</button>';
-    }
-    tb.addEventListener('click', function(e){
-      var b = e.target.closest('button'); if(!b) return;
-      if(b.hasAttribute('data-ricomincia')){ R = {}; passo = 0; return domanda(); }
-      if(b.classList.contains('tr-back')){ passo = Math.max(0, passo - 1); return domanda(); }
-      R[D[passo].k] = b.dataset.v; passo++; passo < D.length ? domanda() : risultato();
-    });
-    domanda();
-  }
 
   // ---------- 5. prenotazione: una domanda per volta ----------
   // Le scelte arrivano dai menu del modulo (che aggiorna.py tiene allineati al Registro): qui cambia solo come si presentano.
@@ -356,7 +303,6 @@
   // ---------- 6. domande frequenti (un'unica copia: quella della pagina Contatti) e recensioni ----------
   var dove = null;
   if(PAG === 'prenota.html') dove = $('#orari');
-  else if(PAG === 'index.html') dove = $('section.dove');
   else if(hero) dove = $('#locandina') || $('#prenota + section');
   if(dove && PAG !== 'contatti.html'){
     var faqSec = el('section', 'faq-sec', '<div class="wrap"><span class="eyebrow">Domande frequenti</span><h2 class="h-sec" style="margin-top:14px">Prima di <em>iniziare</em></h2><div class="faq-dove"></div><p class="nota" style="margin-top:16px">Altre domande? <a href="https://wa.me/393881626760" target="_blank" rel="noopener">Scrivici su WhatsApp</a>.</p></div>');
@@ -372,7 +318,7 @@
       var s = el('section', 'recensioni', '<div class="wrap"><span class="eyebrow">Dicono di noi</span><h2 class="h-sec" style="margin-top:14px">Le recensioni su <em>Google</em></h2><div class="rec-grid">' +
         J.recensioni.slice(0, 4).map(function(x){ return '<figure><div class="stelle" aria-label="' + (x.stelle || 5) + ' stelle su 5">' + '★★★★★'.slice(0, x.stelle || 5) + '</div><blockquote>' + esc(x.testo) + '</blockquote><figcaption>' + esc(x.nome) + '</figcaption></figure>'; }).join('') +
         '</div>' + (J.link ? '<a class="btn ghost" style="margin-top:22px" href="' + esc(J.link) + '" target="_blank" rel="noopener">Leggi tutte le recensioni ↗</a>' : '') + '</div>');
-      var prima = $('.faq-sec') || $('section.dove') || $('#locandina');
+      var prima = $('.faq-sec') || $('.hm-dove') || $('#locandina');
       if(prima) prima.parentNode.insertBefore(s, prima);
     }).catch(function(){});
   }
@@ -444,25 +390,4 @@
       ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
     }, 5500);
   }
-
-  // ---------- sezioni con foto in sottofondo che si alternano ----------
-  function carosello(sec, foto, ritardo){
-    if(!sec || sec.querySelector('.bg-car')) return;
-    var bg = el('div', 'bg-car'); bg.setAttribute('aria-hidden', 'true');
-    bg.innerHTML = foto.map(function(f, i){ return '<img alt="" data-src="img/foto/' + f + '.jpg"' + (i ? '' : ' class="on"') + '>'; }).join('');
-    sec.classList.add('sec-foto'); sec.insertBefore(bg, sec.firstChild);
-    var ims = $$('img', bg), k = 0, avviato = false;
-    function avvia(){
-      if(avviato) return; avviato = true;
-      ims.forEach(function(i){ i.src = i.dataset.src; i.removeAttribute('data-src'); });
-      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      setTimeout(function(){ setInterval(function(){
-        var n = (k + 1) % ims.length; if(!ims[n].complete || !ims[n].naturalWidth) return;
-        ims[k].classList.remove('on'); ims[n].classList.add('on'); k = n;
-      }, 5500); }, ritardo || 0);
-    }
-    if('IntersectionObserver' in window){ var io = new IntersectionObserver(function(e){ if(e[0].isIntersecting){ avvia(); io.disconnect(); } }, {rootMargin:'300px'}); io.observe(sec); } else avvia();
-  }
-  carosello($('section.cosa'), ['fiori-05','sartoria-17','uncinetto-01','armocromia-01','pittura-05'], 1800);
-  carosello($('section.trova'), ['cucito-01','ricamo-01','sartoria-giacca','lezione-02','uncinetto-02'], 3600);
 })();
