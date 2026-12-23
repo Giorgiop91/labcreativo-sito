@@ -41,52 +41,77 @@
   }
   var setTab = $('.settimana table'), TURNI = setTab ? leggiSettimana(setTab) : [];
 
-  // ---------- 2. orario settimanale: un elenco per giorno, in ordine di ora ----------
-  // telefono: si tocca il giorno e si vedono le sue lezioni; computer: i sei giorni uno accanto all'altro
-  var COLORI = {'sartoria.html':'#8C1D2E','cucito-base.html':'#D0776C','riparazioni-sartoriali.html':'#6E4A3A','uncinetto-base.html':'#3F6B52','amigurumi.html':'#C27C2C','ricamo.html':'#7A3E6E','acquerello.html':'#2F5F8A','pittura-olio.html':'#4B4A7A'};
+  // ---------- 2. orario settimanale come calendario ----------
+  var COLORI = {'sartoria.html':'#8C1D2E','cucito-base.html':'#B0584F','riparazioni-sartoriali.html':'#6E4A3A','uncinetto-base.html':'#3F6B52','amigurumi.html':'#C27C2C','ricamo.html':'#7A3E6E','acquerello.html':'#2F5F8A','pittura-olio.html':'#4B4A7A'};
+  function min(t){ var m = /(\d{1,2})[:.](\d{2})/.exec(t); return m ? +m[1] * 60 + +m[2] : null; }
   $$('.settimana').forEach(function(box){
-    var tab = $('table', box), L = tab ? leggiSettimana(tab) : []; if(!L.length) return;
+    var tab = $('table', box); if(!tab) return;
+    var L = leggiSettimana(tab).map(function(x){
+      var t = x.ora.split('·')[0], p = t.split(/[–-]/);
+      return Object.assign({}, x, {da: min(p[0]), a: min(p[1] || ''), nota: /·/.test(x.ora) ? x.ora.replace(/^[^·]*·\s*/, '') : ''});
+    }).filter(function(x){ return x.da != null && x.a != null && x.a > x.da; });
+    if(!L.length) return;
+    var INI = Math.floor(Math.min.apply(null, L.map(function(x){ return x.da; })) / 60) * 60;
+    var FIN = Math.ceil(Math.max.apply(null, L.map(function(x){ return x.a; })) / 60) * 60;
     // date della settimana in corso (se non restano lezioni si passa alla prossima)
-    var ora = new Date(), dow = (ora.getDay() + 6) % 7, lun = new Date(ora); lun.setDate(ora.getDate() - dow);
-    var CHIUSURE = [], scelto = false, sel = 0, cal = el('div', 'or'), giorni = el('div', 'or-gg'), corpo = el('div', 'or-corpo');
-    giorni.setAttribute('role', 'group'); giorni.setAttribute('aria-label', 'Scegli il giorno'); corpo.setAttribute('aria-live', 'polite');
-    function data(g){ var d = new Date(lun); d.setDate(lun.getDate() + g); return d; }
+    var oggi = new Date(), dow = (oggi.getDay() + 6) % 7, lun = new Date(oggi); lun.setDate(oggi.getDate() - dow);
+    var sel = 0, scelto = false;
+    var cal = el('div', 'cal'), CHIUSURE = [];
     // giorni di chiusura del Registro (config.json, aggiornato ogni notte)
     function chiuso(g){
-      var d = data(g), iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      var d = new Date(lun); d.setDate(lun.getDate() + g);
+      var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
       return CHIUSURE.filter(function(c){ return c.dal <= iso && iso <= (c.al || c.dal); })[0] || null;
     }
-    function minuti(t){ var m = /(\d{1,2})[:.](\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : 0; }
     // giorno da aprire: oggi, o il primo giorno aperto se per oggi le lezioni sono finite (-1 = nessuno in questa settimana)
     function primo(){
       for(var g = Math.max(dow, 0); g < 6; g++){
         var l = L.filter(function(x){ return x.g === g; });
-        if(l.length && !chiuso(g) && (g !== dow || l.some(function(x){ return minuti(x.ora) > ora.getHours() * 60 + ora.getMinutes(); }))) return g;
+        if(l.length && !chiuso(g) && (g !== dow || l.some(function(x){ return x.da > oggi.getHours() * 60 + oggi.getMinutes(); }))) return g;
       }
       return -1;
     }
+    function corsie(ev){   // corsi in contemporanea: uno accanto all'altro
+      ev.sort(function(a, b){ return a.da - b.da || a.a - b.a; });
+      var gruppo = [], fine = -1, out = [];
+      function chiudi(){ var n = 0; gruppo.forEach(function(e){ n = Math.max(n, e.c + 1); }); gruppo.forEach(function(e){ e.n = n; }); out = out.concat(gruppo); gruppo = []; }
+      ev.forEach(function(e){
+        if(e.da >= fine && gruppo.length) chiudi();
+        var usate = gruppo.filter(function(g){ return g.a > e.da; }).map(function(g){ return g.c; }), c = 0; while(usate.indexOf(c) >= 0) c++;
+        e.c = c; gruppo.push(e); fine = Math.max(fine, e.a);
+      });
+      if(gruppo.length) chiudi(); return out;
+    }
+    // icona nell'angolo di ogni lezione, secondo il tema del corso (forbici per sartoria, cucito e riparazioni)
+    var ICONE = {'acquerello.html':'pennello', 'pittura-olio.html':'tavolozza', 'uncinetto-base.html':'gomitolo', 'amigurumi.html':'gomitolo', 'macrame.html':'gomitolo', 'ricamo.html':'fiore'};
     function disegna(){
       if(!scelto) for(var k = 0; k < 4 && (sel = primo()) < 0; k++){ lun.setDate(lun.getDate() + 7); dow = -1; }
       if(sel < 0) sel = 0;
-      giorni.innerHTML = GIORNI.map(function(g, i){
-        return '<button type="button" data-g="' + i + '" aria-pressed="' + (i === sel) + '" aria-label="' + g + ' ' + data(i).getDate() + (chiuso(i) ? ', chiuso' : '') + '"' + (chiuso(i) ? ' class="chiuso"' : '') + '><span>' + g.slice(0, 3) + '</span><b>' + data(i).getDate() + '</b></button>';
-      }).join('');
-      corpo.innerHTML = GIORNI.map(function(g, i){
-        var ch = chiuso(i), F = {}, ord = [];
-        L.filter(function(x){ return x.g === i; }).sort(function(p, q){ return minuti(p.ora) - minuti(q.ora); }).forEach(function(x){ var o = x.ora.split('·')[0].trim(); if(!F[o]){ F[o] = []; ord.push(o); } F[o].push(x); });
-        return '<div class="or-g' + (i === sel ? ' ora' : '') + (i === dow ? ' oggi' : '') + '"><h3>' + g + ' <span>' + data(i).getDate() + '</span></h3>' +
-          (ch ? '<p class="or-v"><b>Chiuso</b>' + (ch.nome ? ' · ' + esc(ch.nome) : '') + '</p>' : !ord.length ? '<p class="or-v">Nessun corso</p>' : ord.map(function(o){
-            return '<div class="or-f"><span>' + esc(o) + '</span><div>' + F[o].map(function(x){
-              var nota = /·/.test(x.ora) ? x.ora.replace(/^[^·]*·\s*/, '') : '';
-              return '<a href="' + esc(x.pag) + '"><i style="background:' + (COLORI[x.pag] || '#23201D') + '"></i>' + esc(x.nome) + (nota ? '<small>' + esc(nota) + '</small>' : '') + '</a>';
-            }).join('') + '</div></div>';
-          }).join('')) + '</div>';
-      }).join('');
+      var mob = window.matchMedia('(max-width:760px)').matches, giorni = mob ? [sel] : [0,1,2,3,4,5];
+      var h = '<div class="cal-tabs" role="tablist">' + GIORNI.map(function(g, i){
+        var d = new Date(lun); d.setDate(lun.getDate() + i);
+        return '<button type="button" role="tab" aria-selected="' + (mob ? i === sel : 'false') + '" data-g="' + i + '"' + ' class="' + (i === dow ? 'oggi' : '') + (chiuso(i) ? ' chiuso' : '') + '"><span>' + g.slice(0, 3) + '</span><b>' + d.getDate() + '</b></button>';
+      }).join('') + '</div>';
+      h += '<div class="cal-body" style="--ore:' + (FIN - INI) / 60 + '"><div class="cal-ore">';
+      for(var m = INI; m < FIN; m += 60) h += '<span>' + (m / 60) + ':00</span>';
+      h += '</div><div class="cal-col-w" style="--n:' + giorni.length + '">';
+      giorni.forEach(function(g){
+        var ch = chiuso(g);
+        if(ch){ h += '<div class="cal-col chiuso"><p class="cal-vuoto"><b>Chiuso</b>' + (ch.nome ? esc(ch.nome) : '') + '</p></div>'; return; }
+        var ev = corsie(L.filter(function(x){ return x.g === g; }).map(function(x){ return Object.assign({}, x); }));
+        h += '<div class="cal-col">' + (ev.length ? '' : '<p class="cal-vuoto">Nessun corso</p>') + ev.map(function(e){
+          var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100;
+          return '<a class="cal-ev' + (ICONE[e.pag] ? ' ic-' + ICONE[e.pag] : '') + '" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
+        }).join('') + '</div>';
+      });
+      h += '</div></div><p class="cal-nota">Tocca un corso per vedere la pagina e prenotare.' + (mob ? ' Scorri i giorni qui sopra.' : '') + '</p>';
+      cal.innerHTML = h;
     }
-    giorni.addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if(!b) return; scelto = true; sel = +b.dataset.g; disegna(); $('[data-g="' + sel + '"]', giorni).focus({preventScroll:true}); });
-    cal.appendChild(giorni); cal.appendChild(corpo); box.parentNode.insertBefore(cal, box);
+    cal.addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if(!b) return; scelto = true; sel = +b.dataset.g; disegna(); });
+    box.parentNode.insertBefore(cal, box);
     box.classList.add('sett-tab'); disegna();
     if(window.fetch) fetch('config.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(C){ if(C && C.chiusure && C.chiusure.length){ CHIUSURE = C.chiusure; disegna(); } }).catch(function(){});
+    var mq = window.matchMedia('(max-width:760px)'); if(mq.addEventListener) mq.addEventListener('change', disegna);
   });
 
   // ---------- 3. pagine dei corsi: riquadro informazioni uguale per tutti, subito sotto la foto ----------
