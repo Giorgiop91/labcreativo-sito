@@ -186,146 +186,175 @@
     domanda();
   }
 
-  // ---------- 5. prenotazione a passaggi ----------
+  // ---------- 5. prenotazione: una domanda per volta ----------
+  // Le scelte arrivano dai menu del modulo (che aggiorna.py tiene allineati al Registro): qui cambia solo come si presentano.
   $$('form[data-booking]').forEach(function(f){
     var q = function(n){ return f.querySelector('[name="' + n + '"]'); };
-    var sRich = q('richiesta'), sCorso = q('corso'), sOra = q('orario'), sPack = q('pacchetto'), sLiv = q('livello'), sPart = q('partecipanti'), sRic = q('ricontatto');
-    if(!sRich || !sCorso) return;
-    var waBtn = f.querySelector('[data-via="wa"]'), fisso = PAG !== 'prenota.html' && sCorso.value;
+    var sRich = q('richiesta'), sCorso = q('corso'), sOra = q('orario'), sPack = q('pacchetto'), sLiv = q('livello');
+    if(!sRich || !sCorso || !sOra) return;
+    var waBtn = f.querySelector('[data-via="wa"]'), priv = q('privacy');
+    var fisso = PAG !== 'prenota.html' && sCorso.value ? sCorso.value : '';
     var lab = function(n){ var x = q(n); return x ? x.closest('label') : null; };
-    var deposito = el('div'); deposito.hidden = true;
-    var steps = [el('div', 'pw-step'), el('div', 'pw-step'), el('div', 'pw-step'), el('div', 'pw-step')];
-    var prog = el('ol', 'wz-prog pw-prog', ['Cosa','Quando','I tuoi dati','Invio'].map(function(t, i){ return '<li data-p="' + (i + 1) + '"><b>' + (i + 1) + '</b><span>' + t + '</span></li>'; }).join(''));
-    var err = el('p', 'wz-err'); err.hidden = true; err.setAttribute('role', 'alert');
-    var nav = el('div', 'wz-nav', '<button type="button" class="btn ghost" data-pw="back">← Indietro</button><button type="button" class="btn" data-pw="next">Avanti →</button>');
+    var CONC = 'Da concordare con la segreteria';
+    var TIPI = {corso:/prenotazione corso/i, prova:/prova/i, ws:/workshop/i, info:/informazioni/i, misura:/personalizzato/i};
+    var FR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+    if(sLiv && sLiv.options[0].value !== ''){ var nd = document.createElement('option'); nd.value = ''; nd.textContent = 'Non indicato'; sLiv.insertBefore(nd, sLiv.firstChild); sLiv.selectedIndex = 0; }
 
-    function chips(sel, extraCls){
-      var box = el('div', 'wz-chips' + (extraCls ? ' ' + extraCls : '')); box.setAttribute('role', 'radiogroup');
-      function draw(){
-        box.innerHTML = [].slice.call(sel.options).filter(function(o){ return o.value !== ''; }).map(function(o, i){
-          var on = sel.value === o.value && (sel.selectedIndex > 0 || sel.options[0].value !== '');
-          return '<button type="button" role="radio" class="btn' + (on ? '' : ' ghost') + '" aria-checked="' + on + '" data-v="' + esc(o.value) + '">' + esc(o.textContent) + '</button>';
-        }).join('');
+    function dati(o){ try{ return JSON.parse(o.dataset.x || '{}'); }catch(e){ return {}; } }
+    function voci(){ return [].slice.call(sCorso.options).filter(function(o){ return o.value && o.value !== 'Da decidere insieme'; }); }
+    function eWs(o){ return o.dataset.reg === 'ws' || /^workshop/i.test(o.value); }
+    function eCorso(o){ return !eWs(o) && !/personalizzato|gift card/i.test(o.value); }
+    function haProva(o){ return eCorso(o) && (dati(o).p || []).some(function(p){ return /prova gratuita/i.test(p); }); }
+    function richiesta(t){ return [].slice.call(sRich.options).filter(function(o){ return TIPI[t].test(o.textContent) && (t !== 'ws' || /prenotazione/i.test(o.textContent)); })[0]; }
+    function cerca(v){ return voci().filter(function(o){ return o.value === v; })[0]; }
+    function giftOk(){ var a = $('footer a[href="gift-card.html"]'), li = a && a.closest('li'); return !!a && !(li || a).hidden; }
+
+    var tipo = '', passi = ['cosa'], qui = 0;
+    var testa = el('div', 'sp-testa', '<button type="button" class="sp-ind"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Indietro</button><span class="sp-n"></span><div class="sp-av" aria-hidden="true"><i></i></div>');
+    var corpo = el('div', 'sp-corpo'), fine = el('div', 'sp-fine'); fine.hidden = true;
+    var tel = el('p', 'sp-tel', 'Preferisci parlarne? <a href="tel:+393881626760" data-gc="modulo-telefono">Chiama 388 162 6760</a>');
+
+    function scelta(v, t, d){ return '<button type="button" class="sp-op" data-v="' + esc(v) + '"><span><b>' + esc(t) + '</b>' + (d ? '<small>' + esc(d) + '</small>' : '') + '</span>' + FR + '</button>'; }
+    function titolo(t){ return '<h2 class="sp-t" tabindex="-1">' + t + '</h2>'; }
+    function giorni(o){ var G = []; (dati(o).s || []).forEach(function(s){ var g = s.split(' · ')[0].toLowerCase(); if(GIORNI.map(function(x){ return x.toLowerCase(); }).indexOf(g) >= 0 && G.indexOf(g) < 0) G.push(g); }); var t = G.length > 1 ? G.slice(0, -1).join(', ') + ' e ' + G[G.length - 1] : G[0] || ''; return t.charAt(0).toUpperCase() + t.slice(1); }
+
+    var VISTE = {
+      cosa: function(){
+        var h, prova = richiesta('prova');
+        if(fisso){
+          var o = cerca(fisso);
+          h = titolo('Cosa vuoi fare?') + scelta('corso', 'Iscrivermi al corso', fisso) +
+            (prova && o && haProva(o) ? scelta('prova', 'Fare una prova gratuita', 'Se continui, conta come prima lezione') : '') +
+            scelta('info', 'Chiedere informazioni', 'Ti rispondiamo su WhatsApp') + scelta('altri', 'Vedere gli altri corsi');
+        } else {
+          var P = voci().filter(haProva).map(function(o){ return o.value.replace(/ per adulti/i, ''); });
+          h = titolo('Cosa vuoi fare?') + scelta('corso', 'Seguire un corso', 'Una lezione a settimana, scegli tu il turno') +
+            (prova && P.length ? scelta('prova', 'Fare una prova gratuita', P.join(' o ')) : '') +
+            scelta('ws', 'Venire a un workshop', 'Poche ore, un progetto finito') + scelta('altro', 'Altro', 'Corso su misura, Gift Card o una domanda');
+        }
+        return h;
+      },
+      altro: function(){
+        return titolo('Come possiamo aiutarti?') + scelta('info', 'Ho una domanda su un corso') + scelta('misura', 'Vorrei un corso su misura') +
+          (giftOk() ? '<a class="sp-op" href="gift-card.html"><span><b>Voglio regalare un corso</b><small>Crea la Gift Card</small></span>' + FR + '</a>' : '');
+      },
+      corso: function(){
+        var L = voci().filter(tipo === 'ws' ? eWs : tipo === 'prova' ? haProva : eCorso);
+        return titolo(tipo === 'ws' ? 'Quale workshop?' : 'Quale corso?') + L.map(function(o){
+          if(tipo === 'ws'){ var p = o.value.split(' – '), s = (dati(o).s || [])[0] || ''; return scelta(o.value, /prossimo evento/i.test(o.value) ? 'I prossimi' : p[0].replace(/^Workshop di /, ''), /prossimo evento/i.test(o.value) ? 'Avvisatemi quando ci sono nuove date' : s); }
+          return scelta(o.value, o.value, giorni(o));
+        }).join('') + (tipo === 'info' ? scelta('Da decidere insieme', 'Non so ancora', 'Aiutatemi a scegliere') : '');
+      },
+      quando: function(){
+        var T = [].slice.call(sOra.options).map(function(o){ return o.value; }).filter(function(v){ return v && v !== CONC; }), G = {}, ord = [], h = '';
+        T.forEach(function(v){ var p = v.split(' · '), g = p.shift(); if(!G[g]){ G[g] = []; ord.push(g); } G[g].push([v, p.join(' · ')]); });
+        if(T.length > 6) h = ord.map(function(g){ return '<div class="sp-g"><b>' + esc(g) + '</b><div>' + G[g].map(function(x){ return '<button type="button" class="sp-ora" data-v="' + esc(x[0]) + '" aria-label="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div></div>'; }).join('');
+        else h = T.map(function(v){ var p = v.split(' · '); return scelta(v, p[0], p.slice(1).join(' · ')); }).join('');
+        return titolo('Quando vieni?') + h + scelta(CONC, 'Non so ancora', 'Decidiamo insieme');
       }
-      box.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', {bubbles:true})); draw(); aggiorna(); });
-      box._draw = draw; draw(); return box;
-    }
-    function titolo(t, s){ return '<h2 class="wz-t">' + t + '</h2>' + (s ? '<p class="wz-s">' + s + '</p>' : ''); }
-    function sezione(etich, nodo){ var d = el('div', 'pw-blk', '<div class="wz-lab">' + etich + '</div>'); d.appendChild(nodo); return d; }
-
-    // passo 1: cosa desideri e quale corso
-    steps[0].innerHTML = titolo('Cosa desideri?', fisso ? 'Corso: <b>' + esc(sCorso.value) + '</b> · <a href="#" data-pw-cambia>cambia corso</a>' : 'Scegli il tipo di richiesta e il corso.');
-    var cRich = chips(sRich), cCorso = chips(sCorso, 'pw-corsi');
-    steps[0].appendChild(sezione('Richiesta', cRich));
-    var blkCorso = sezione('Corso o attività', cCorso); if(fisso) blkCorso.hidden = true; steps[0].appendChild(blkCorso);
-    var cambia = $('[data-pw-cambia]', steps[0]); if(cambia) cambia.addEventListener('click', function(e){ e.preventDefault(); blkCorso.hidden = false; cambia.parentNode.textContent = 'Scegli il corso o l\'attività.'; });
-
-    // passo 2: quando
-    steps[1].innerHTML = titolo('Quando?', 'Scegli il turno che preferisci: la segreteria ti conferma il posto.');
-    // turni raggruppati per giorno: si sceglie il giorno preciso
-    var cOra = chips(sOra), pianoOra = cOra._draw;
-    cOra._draw = function(){
-      pianoOra();
-      var gruppi = {}, ordine = [], resto = [];
-      $$('button', cOra).forEach(function(b){ var p = b.dataset.v.split(' · ');
-        if(GIORNI.indexOf(p[0]) >= 0 && p.length > 1){ if(!gruppi[p[0]]){ gruppi[p[0]] = []; ordine.push(p[0]); } b.setAttribute('aria-label', b.dataset.v); b.textContent = p.slice(1).join(' · '); gruppi[p[0]].push(b); } else resto.push(b); });
-      cOra.classList.toggle('per-giorno', !!ordine.length); if(!ordine.length) return;
-      cOra.innerHTML = '';
-      ordine.forEach(function(g){ var r = el('div', 'g-riga', '<b>' + g + '</b>'), s = el('div', 'g-ore'); gruppi[g].forEach(function(b){ s.appendChild(b); }); r.appendChild(s); cOra.appendChild(r); });
-      resto.forEach(function(b){ cOra.appendChild(b); });
     };
-    cOra._draw();
-    cOra.addEventListener('click', function(){ cOra._draw(); err.hidden = true; });
-    var cPack = sPack ? chips(sPack) : null, cLiv = sLiv ? chips(sLiv) : null, cPart = sPart ? chips(sPart) : null;
-    steps[1].appendChild(sezione('Giorno e orario', cOra));
-    var blkPack = cPack ? sezione('Formula', cPack) : null; if(blkPack) steps[1].appendChild(blkPack);
-    if(cLiv) steps[1].appendChild(sezione('Il tuo livello', cLiv));
-    if(cPart) steps[1].appendChild(sezione('Quante persone', cPart));
-    if(lab('data_inizio')) steps[1].appendChild(lab('data_inizio'));
 
-    // passo 3: dati
-    steps[2].innerHTML = titolo('I tuoi dati', 'Ti ricontattiamo per confermare.');
-    var r = el('div', 'r'); ['nome','telefono'].forEach(function(n){ if(lab(n)) r.appendChild(lab(n)); }); steps[2].appendChild(r);
-    if(lab('email')){ var em = q('email'); em.placeholder = 'Facoltativa'; steps[2].appendChild(lab('email')); }
-    if(lab('messaggio')) steps[2].appendChild(lab('messaggio'));
-    if(sRic) steps[2].appendChild(sezione('Come preferisci essere ricontattata/o?', chips(sRic)));
-    var priv = f.querySelector('[name=privacy]'); if(priv) steps[2].appendChild(priv.closest('label'));
+    // ultimo passo: i campi veri del modulo, con i loro nomi
+    var det = el('details', 'sp-piu', '<summary>Aggiungi altri dettagli (facoltativo)</summary>'), dentro = el('div', 'sp-piu-in');
+    ['pacchetto','livello','partecipanti','data_inizio','email','ricontatto'].forEach(function(n){ if(lab(n)) dentro.appendChild(lab(n)); }); det.appendChild(dentro);
+    if(q('email')) q('email').placeholder = '';
+    fine.innerHTML = '<h2 class="sp-t" tabindex="-1">Come ti chiami?</h2><dl class="sp-riep"></dl>';
+    ['nome','telefono','messaggio'].forEach(function(n){ if(lab(n)) fine.appendChild(lab(n)); });
+    fine.appendChild(det); if(priv) fine.appendChild(priv.closest('label'));
+    var err = el('p', 'wz-err'); err.hidden = true; err.setAttribute('role', 'alert'); fine.appendChild(err);
+    fine.insertAdjacentHTML('beforeend', '<button type="button" class="sp-invia">Invia su WhatsApp</button><p class="sp-nota">Si apre WhatsApp con la richiesta già scritta: premi Invia nella chat. Ti richiamiamo per confermare il posto. Nessun pagamento online.</p><button type="button" class="sp-mail">Preferisco inviare una email</button>');
 
-    // passo 4: riepilogo e invio
-    steps[3].innerHTML = titolo('Controlla e invia', 'Si apre WhatsApp con la richiesta già scritta: premi Invia nella chat.') +
-      '<dl class="wz-riep" data-pw-riep></dl><button type="button" class="btn wa wz-send" data-pw-wa>Invia su WhatsApp ↗</button><a class="pw-mail" data-pw-mail href="#">Preferisci l\'email? Invia via email</a><p class="nota">Nessun pagamento online: la prenotazione è valida dopo la conferma del Lab.</p><p class="ok-light" data-pw-ok hidden>Si apre WhatsApp con la richiesta già scritta: premi Invia nella chat.</p>';
-
-    // sposto tutto il resto nel deposito nascosto (i campi restano nel modulo, con i loro nomi)
+    var deposito = el('div'); deposito.hidden = true;
     $$('fieldset, .azioni, .nota, .ok-light', f).forEach(function(x){ if(x.parentNode === f) deposito.appendChild(x); });
-    f.appendChild(prog); steps.forEach(function(s, i){ s.dataset.step = i + 1; f.appendChild(s); }); f.appendChild(err); f.appendChild(nav); f.appendChild(deposito);
-    f.classList.add('pw-form');
+    [deposito, testa, corpo, fine, tel].forEach(function(x){ f.appendChild(x); }); // il deposito va per primo: nel messaggio WhatsApp la richiesta precede i dati
+    f.classList.add('pw-form', 'sp'); f.noValidate = true;
 
-    var step = 1;
-    function prova(){ return /prova/i.test(sRich.value); }
-    function aggiorna(){
-      cOra._draw(); if(cPack) cPack._draw();
-      if(blkPack) blkPack.hidden = prova() || /informazioni/i.test(sRich.value) || sPack.options.length <= 1;
+    function vuoi(t){ tipo = t; var o = richiesta(t); if(o) sRich.value = o.value; }
+    function mettiCorso(v){
+      if(v === 'Da decidere insieme' && ![].some.call(sCorso.options, function(o){ return o.value === v; })){ var o = document.createElement('option'); o.value = o.textContent = v; sCorso.appendChild(o); }
+      sCorso.value = v; sCorso.dispatchEvent(new Event('change', {bubbles:true}));
+      if(tipo !== 'corso'){ if(sPack) sPack.selectedIndex = -1; }
+      if(tipo === 'info' || tipo === 'misura') sOra.selectedIndex = -1;
+      if(tipo === 'ws') sOra.selectedIndex = 0;
+      if(sPack) lab('pacchetto').hidden = tipo !== 'corso' || sPack.options.length <= 1;
     }
-    sCorso.addEventListener('change', function(){ setTimeout(function(){ cOra._draw(); if(cPack) cPack._draw(); aggiorna(); }, 0); });
-    function controlla(n){
-      if(n === 1 && !sCorso.value) return 'Scegli il corso o l\'attività.';
-      if(n === 2 && !sOra.value) return 'Scegli il giorno e l\'orario, oppure “Da concordare con la segreteria”.';
-      if(n === 3){ if(!q('nome').value.trim()) return 'Scrivi nome e cognome.'; if(q('telefono').value.replace(/\D/g, '').length < 6) return 'Scrivi un numero di telefono valido.'; if(priv && !priv.checked) return 'Per inviare serve il consenso alla privacy.'; }
-      return '';
+    function avanti(p){ passi = passi.slice(0, qui + 1).concat(p); qui++; mostra(true); }
+    function quanti(){ // passi totali previsti per il percorso scelto
+      var v = passi[qui]; if(v === 'dati') return passi.length;
+      var resto = v === 'quando' ? 1 : v === 'corso' ? (tipo === 'ws' || tipo === 'info' ? 1 : 2) : v === 'altro' ? 2 : fisso ? 2 : 3;
+      return qui + 1 + resto;
     }
-    var VOCI = [['richiesta','Richiesta',1],['corso','Corso',1],['orario','Quando',2],['pacchetto','Formula',2],['livello','Livello',2],['partecipanti','Persone',2],['data_inizio','Inizio',2],['nome','Nome',3],['telefono','Telefono',3],['email','Email',3],['messaggio','Note',3],['ricontatto','Ricontatto',3]];
     function riepilogo(){
-      $('[data-pw-riep]', f).innerHTML = VOCI.map(function(v){
-        var x = q(v[0]); if(!x || !x.value.trim() || (v[0] === 'pacchetto' && blkPack && blkPack.hidden)) return '';
-        var val = x.value; if(x.type === 'date'){ var p = val.split('-'); val = p[2] + '/' + p[1] + '/' + p[0]; }
-        return '<div><dt>' + v[1] + '</dt><dd>' + esc(val) + '</dd><button type="button" data-vai="' + v[2] + '">Modifica</button></div>';
-      }).join('');
-      var testo = window.LCriepilogo ? window.LCriepilogo(f) : '';
-      $('[data-pw-mail]', f).href = 'mailto:info@labcreativo.it?subject=' + encodeURIComponent((sRich.value || 'Richiesta') + ' – ' + sCorso.value) + '&body=' + encodeURIComponent(testo);
+      var R = [], v = sCorso.value, cosa = {corso:'Corso', prova:'Prova gratuita', ws:'Workshop', info:'Informazioni', misura:'Richiesta'}[tipo];
+      R.push([cosa, tipo === 'misura' ? 'Corso su misura' : v.split(' – ')[0], passi.indexOf('corso') >= 0 ? 'corso' : 'cosa']);
+      if(sOra.value && (tipo !== 'ws' || !/confermare/.test(sOra.value))) R.push(['Quando', sOra.value, tipo === 'ws' ? '' : 'quando']);
+      $('.sp-riep', fine).innerHTML = R.map(function(r){ return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>' + (r[2] ? '<button type="button" data-torna="' + r[2] + '" aria-label="Cambia: ' + r[0].toLowerCase() + '">Cambia</button>' : '') + '</div>'; }).join('');
     }
-    function vai(n){
-      if(n > step){ for(var k = step; k < n; k++){ var e = controlla(k); if(e){ err.textContent = e; err.hidden = false; mostra(k); return; } } }
-      err.hidden = true; mostra(n);
+    function mostra(muovi){
+      var v = passi[qui], n = quanti(), ult = v === 'dati';
+      $('.sp-n', testa).textContent = 'Passo ' + (qui + 1) + ' di ' + n; $('.sp-av i', testa).style.transform = 'scaleX(' + (qui + 1) / n + ')';
+      $('.sp-ind', testa).hidden = qui === 0;
+      corpo.hidden = ult; fine.hidden = !ult; err.hidden = true;
+      if(ult) riepilogo(); else corpo.innerHTML = VISTE[v]();
+      var ora = v === 'quando' ? sOra.value : v === 'corso' ? sCorso.value : v === 'cosa' ? tipo : '';
+      if(ora && passi.length > qui + 1) $$('[data-v]', corpo).forEach(function(b){ if(b.dataset.v === ora) b.classList.add('scelto'); });
+      if(muovi){ var t = $('.sp-t', ult ? fine : corpo); t.focus({preventScroll:true}); var y = f.getBoundingClientRect().top, nav = $('.nav'), alt = nav ? nav.offsetHeight : 0; if(y < alt || y > innerHeight * .5) scrollTo({top: scrollY + y - alt - 14, behavior: 'instant'}); }
     }
-    function mostra(n){
-      step = n;
-      steps.forEach(function(s){ s.hidden = +s.dataset.step !== n; });
-      $$('li', prog).forEach(function(li){ var p = +li.dataset.p; li.className = p < n ? 'fatto' : p === n ? 'ora' : ''; });
-      $('[data-pw=back]', nav).style.visibility = n === 1 ? 'hidden' : 'visible';
-      $('[data-pw=next]', nav).hidden = n === 4;
-      if(n === 2) aggiorna();
-      if(n === 4) riepilogo();
-      if(prog.getBoundingClientRect().top < 0) prog.scrollIntoView({behavior:'smooth'});
+    function scegliCosa(v){
+      if(v === 'altri'){ location.href = 'corsi.html'; return; }
+      if(v === 'altro') return avanti(['altro']);
+      vuoi(v);
+      if(v === 'misura'){ var m = voci().filter(function(o){ return /personalizzato/i.test(o.value); })[0]; mettiCorso(m ? m.value : 'Da decidere insieme'); return avanti(['dati']); }
+      if(fisso){ mettiCorso(fisso); return avanti([v === 'info' ? 'dati' : 'quando']); }
+      avanti(['corso']);
     }
-    nav.addEventListener('click', function(e){ var b = e.target.closest('[data-pw]'); if(!b) return; vai(step + (b.dataset.pw === 'next' ? 1 : -1)); });
-    $$('li', prog).forEach(function(li){ li.addEventListener('click', function(){ var p = +li.dataset.p; if(p < step || !controlla(step)) vai(p); }); });
-    $('[data-pw-riep]', f).addEventListener('click', function(e){ var b = e.target.closest('[data-vai]'); if(b) vai(+b.dataset.vai); });
-    $('[data-pw-wa]', f).addEventListener('click', function(){
-      var e = controlla(1) || controlla(2) || controlla(3); if(e){ err.textContent = e; err.hidden = false; return; }
-      if(waBtn){ if(f.requestSubmit) f.requestSubmit(waBtn); else waBtn.click(); }
-      $('[data-pw-ok]', f).hidden = false;
+    corpo.addEventListener('click', function(e){
+      var b = e.target.closest('[data-v]'); if(!b) return; var v = b.dataset.v, p = passi[qui];
+      if(p === 'cosa' || p === 'altro') return scegliCosa(v);
+      if(p === 'corso'){ mettiCorso(v); return avanti([tipo === 'ws' || tipo === 'info' ? 'dati' : 'quando']); }
+      if(p === 'quando'){ sOra.value = v; avanti(['dati']); }
     });
-    $('[data-pw-mail]', f).addEventListener('click', function(){ gc('invio-email-' + PAG.replace('.html', '')); });
-    f.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName === 'INPUT'){ e.preventDefault(); if(step < 4) vai(step + 1); } });
-    f.addEventListener('submit', function(e){ if(!e.submitter || e.submitter !== waBtn){ e.preventDefault(); } }, true);
+    $('.sp-ind', testa).addEventListener('click', function(){ if(qui > 0){ qui--; mostra(true); } });
+    fine.addEventListener('click', function(e){ var b = e.target.closest('[data-torna]'); if(b){ var i = passi.indexOf(b.dataset.torna); qui = i < 0 ? 0 : i; mostra(true); } });
 
-    // arrivo con richiesta già scelta: ?prova=1, ?corso=Nome, #prova
-    function scegli(sel, testo){ for(var i = 0; i < sel.options.length; i++) if(sel.options[i].value === testo || sel.options[i].textContent === testo){ sel.selectedIndex = i; sel.dispatchEvent(new Event('change', {bubbles:true})); return true; } return false; }
-    function impostaProva(){ var o = [].slice.call(sRich.options).filter(function(x){ return /prova/i.test(x.textContent); })[0]; if(o){ sRich.value = o.value; cRich._draw(); } }
-    window.LCPrenotaProva = impostaProva;
-    document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-prova]')) setTimeout(impostaProva, 0); });
-    if(Q.get('corso') && !fisso){ scegli(sCorso, Q.get('corso')); cCorso._draw(); }
-    if(Q.get('prova') || /prova/.test(location.hash)) impostaProva();
-    else if(!fisso && Q.get('ws')){ var w = [].slice.call(sRich.options).filter(function(x){ return /workshop/i.test(x.textContent); })[0]; if(w){ sRich.value = w.value; cRich._draw(); } }
-    if(sCorso.value) sCorso.dispatchEvent(new Event('change', {bubbles:true}));
-    mostra(1);
+    function manca(){
+      var c = ['nome','telefono'].map(q); c.concat(priv).forEach(function(x){ if(x) x.removeAttribute('aria-invalid'); });
+      if(!c[0].value.trim()) return [c[0], 'Scrivi nome e cognome.'];
+      if(c[1].value.replace(/\D/g, '').length < 6) return [c[1], 'Scrivi un numero di telefono valido, così possiamo richiamarti.'];
+      if(priv && !priv.checked) return [priv, 'Per inviare la richiesta serve il consenso alla privacy.'];
+      return null;
+    }
+    function pronto(){ var m = manca(); if(!m){ err.hidden = true; return true; } err.textContent = m[1]; err.hidden = false; m[0].setAttribute('aria-invalid', 'true'); m[0].focus(); return false; }
+    $('.sp-invia', fine).addEventListener('click', function(){ if(pronto() && waBtn){ if(f.requestSubmit) f.requestSubmit(waBtn); else waBtn.click(); } });
+    $('.sp-mail', fine).addEventListener('click', function(){
+      if(!pronto()) return; gc('invio-email-' + PAG.replace('.html', ''));
+      location.href = 'mailto:info@labcreativo.it?subject=' + encodeURIComponent(sRich.value + ' – ' + sCorso.value) + '&body=' + encodeURIComponent(window.LCriepilogo ? window.LCriepilogo(f) : '');
+    });
+    f.addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
+    f.addEventListener('submit', function(e){ if(!e.submitter || e.submitter !== waBtn) e.preventDefault(); }, true);
+
+    // arrivi diretti: prova gratuita dalle pagine dei corsi, ?prova=1, ?corso=Nome, ?ws=1 e pagina Workshop
+    function vaiProva(){
+      if(!richiesta('prova')) return; passi = ['cosa']; qui = 0; vuoi('prova');
+      if(fisso){ mettiCorso(fisso); passi.push('quando'); } else passi.push('corso'); qui = 1; mostra(false);
+    }
+    window.LCPrenotaProva = vaiProva;
+    document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-prova]')) setTimeout(vaiProva, 0); });
+    var qc = Q.get('corso');
+    if(Q.get('prova') || /prova/.test(location.hash)) vaiProva();
+    else if(!fisso && qc && cerca(qc)){ vuoi(eWs(cerca(qc)) ? 'ws' : 'corso'); mettiCorso(qc); passi = ['cosa', 'corso', tipo === 'ws' ? 'dati' : 'quando']; qui = 2; mostra(false); }
+    else if(!fisso && (Q.get('ws') || PAG === 'workshop.html')){ vuoi('ws'); passi = ['cosa', 'corso']; qui = 1; mostra(false); }
+    else mostra(false);
+
+    // su telefono la barra in basso si ritira mentre si compila, per non coprire le scelte
+    if('IntersectionObserver' in window) new IntersectionObserver(function(E){ document.documentElement.classList.toggle('in-modulo', E[0].isIntersecting); }, {rootMargin:'-35% 0px -35% 0px'}).observe(f);
   });
 
   // ---------- 6. domande frequenti (un'unica copia: quella della pagina Contatti) e recensioni ----------
   var dove = null;
   if(PAG === 'prenota.html') dove = $('#orari');
   else if(PAG === 'index.html') dove = $('section.dove');
-  else if(hero) dove = $('#locandina');
+  else if(hero) dove = $('#locandina') || $('#prenota + section');
   if(dove && PAG !== 'contatti.html'){
     var faqSec = el('section', 'faq-sec', '<div class="wrap"><span class="eyebrow">Domande frequenti</span><h2 class="h-sec" style="margin-top:14px">Prima di <em>iniziare</em></h2><div class="faq-dove"></div><p class="nota" style="margin-top:16px">Altre domande? <a href="https://wa.me/393881626760" target="_blank" rel="noopener">Scrivici su WhatsApp</a>.</p></div>');
     dove.parentNode.insertBefore(faqSec, dove);
