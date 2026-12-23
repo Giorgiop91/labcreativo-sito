@@ -190,8 +190,6 @@ dialog.scheda::backdrop{background:rgba(35,32,29,.7)}
 
 /* ---------- eventi ---------- */
 .eventi .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:clamp(32px,6vw,90px)}
-.cal{border-top:2px solid var(--nero)}
-.cal-mese{font-family:var(--f-mano);font-size:34px;color:var(--terra);margin:22px 0 4px}
 .ev{display:grid;grid-template-columns:78px 1fr auto;gap:18px;align-items:center;padding-block:18px;border-bottom:1px solid var(--linea)}
 .ev .gg{font-family:var(--f-display);font-size:48px;line-height:1;font-variant-numeric:tabular-nums}
 .ev .gg small{display:block;font-family:var(--f-body);font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--inchiostro)}
@@ -946,34 +944,7 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 .gmap-sotto{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;font-size:14px}
 .gmap-sotto a{color:inherit;font-weight:700}
 /* orario come calendario */
-.cal{margin-top:26px}
-.cal-tabs{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:6px;position:sticky;top:var(--navh,70px);z-index:3;background:inherit;padding-block:6px}
-.cal-tabs::before{content:""}
-.cal-tabs button{border:0;background:none;display:grid;justify-items:center;gap:0;padding:8px 0;border-radius:12px;font:600 13px var(--f-body);color:var(--inchiostro);cursor:default}
-.cal-tabs button b{font-size:20px;color:var(--nero);font-weight:700}
-.cal-tabs button.oggi b{color:var(--fucsia)}
-.cal-body{position:relative;display:grid;grid-template-columns:44px 1fr;height:calc(var(--ore) * 58px);margin-top:4px;border-top:2px solid var(--nero)}
-.cal-ore{position:relative;display:grid;grid-template-rows:repeat(var(--ore),1fr)}
-.cal-ore span{font-size:11px;color:var(--inchiostro);transform:translateY(-7px);font-variant-numeric:tabular-nums}
-.cal-col-w{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;background:repeating-linear-gradient(to bottom,var(--linea) 0 1px,transparent 1px calc(100% / var(--ore)))}
-.cal-col{position:relative}
-.cal-ev{position:absolute;box-sizing:border-box;padding:3px;text-decoration:none}
-.cal-ev::before{content:"";position:absolute;inset:2px;border-radius:8px;background:var(--c);z-index:-1;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
-.cal-ev{z-index:1;color:#fff;display:flex;flex-direction:column;overflow:hidden;padding:7px 8px;line-height:1.2}
-.cal-ev b{font-size:13px}
-.cal-ev span{font-size:11px;opacity:.9;font-variant-numeric:tabular-nums;margin-top:2px}
-.cal-ev small{font-size:10px;opacity:.85}
-.cal-ev:hover::before{filter:brightness(1.12)}
-.cal-vuoto{position:absolute;top:30%;left:0;right:0;text-align:center;color:var(--inchiostro);font-size:14px}
-.cal-nota{margin-top:12px;font-size:14px;color:var(--inchiostro)}
 @media (max-width:760px){
-  .cal-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;top:var(--navh,64px)}
-  .cal-tabs::before{display:none}
-  .cal-tabs button{cursor:pointer;border:1.5px solid var(--linea);background:var(--panna)}
-  .cal-tabs button[aria-selected=true]{background:var(--nero);border-color:var(--nero);color:var(--panna)}
-  .cal-tabs button[aria-selected=true] b{color:var(--panna)}
-  .cal-body{height:calc(var(--ore) * 64px)}
-  .cal-ev b{font-size:15px}.cal-ev span{font-size:13px}
 }
 /* workshop: prossime date */
 .wc{margin:8px 0 8px;display:grid;gap:10px}
@@ -992,19 +963,7 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 @media (max-width:620px){.wc-r{grid-template-columns:60px 1fr}.wc-b{grid-column:1/-1;grid-auto-flow:column;justify-content:space-between;align-items:center}}
 /* calendario più compatto su telefono */
 @media (max-width:760px){
-  .cal{margin-top:16px}
-  .cal-tabs{gap:3px;padding-block:4px}
-  .cal-tabs button{padding:4px 0;border-radius:10px;font-size:11px}
-  .cal-tabs button b{font-size:16px}
-  .cal-body{height:calc(var(--ore) * 38px);grid-template-columns:36px 1fr}
-  .cal-ore span{font-size:10px}
-  .cal-ev{padding:4px 7px;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:0 8px}
-  .cal-ev::before{inset:1px;border-radius:6px}
-  .cal-ev b{font-size:13px}.cal-ev span{font-size:12px;margin-top:0}.cal-ev small{font-size:10px;width:100%}
-  .cal-nota{font-size:13px;margin-top:8px}
 }
-.cal-body{box-sizing:content-box;padding-top:14px}
-.cal-ore span{line-height:1}
 /* apertura con foto del laboratorio */
 .hero.hero-foto{position:relative;isolation:isolate;padding-block:clamp(56px,9vw,120px) clamp(56px,8vw,110px);background:#2b1a14}
 .hero-bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
@@ -1062,14 +1021,6 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 @media (min-width:701px){.hero-foto .ctas{grid-template-columns:repeat(3,230px)}}
 
 /* calendario: blocchi delle lezioni con lo stile cucito dei tasti */
-.cal-ev{z-index:1;padding:9px 10px 6px;color:#fff;border:2px solid transparent;background:var(--c) padding-box;border-radius:10px;box-shadow:0 3px 0 rgba(0,0,0,.28),0 8px 14px -10px rgba(0,0,0,.6);overflow:visible}
-.cal-ev::before{content:"";position:absolute;left:14px;top:-1px;width:16px;height:12px;border-radius:3px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFDF9%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%223%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%2218%22%20r%3D%223%22/%3E%3Cpath%20d%3D%22M8.1%208.1%2020%2020M8.1%2015.9%2020%204%22/%3E%3C/svg%3E") center/12px no-repeat,rgba(0,0,0,.28);inset:auto;z-index:2;box-shadow:none;pointer-events:none}
-.cal-ev::after{content:"";position:absolute;inset:3px;border:1.5px dashed rgba(255,253,249,.6);border-radius:7px;pointer-events:none}
-.cal-ev:hover{filter:brightness(1.1)}
-.cal-ev:hover::before{filter:none}
-.cal-ev b,.cal-ev span,.cal-ev small{position:relative;z-index:1}
-.cal-ev{padding-top:12px}
-.cal-ev::before{left:auto;right:12px;top:-2px}
 .hero-foto .eyebrow{white-space:nowrap}
 @media (max-width:700px){.hero-foto .eyebrow{font-size:clamp(9.5px,2.9vw,12px);letter-spacing:.12em;gap:8px}.hero-foto .eyebrow::before{width:22px}}
 .hero-foto .fatti{flex-wrap:nowrap;white-space:nowrap}
@@ -1107,10 +1058,6 @@ html.ha-cq .c-body .prose{margin-top:0!important}
 @media (max-width:480px){.nav .logo b{display:inline}}
 
 /* calendario: icona secondo il tema del corso (forbici di base) */
-.cal-ev.ic-pennello::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFDF9%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20.5%203.5l-9%209%22%2F%3E%3Cpath%20d%3D%22M10.8%2012.6c-2.2-.9-4.7.2-5.3%202.6-.4%201.6-1%202.9-3%203.8%202.8%201.4%206.6%201%208.4-1.1%201.3-1.5%201.3-3.7-.1-5.3z%22%2F%3E%3C%2Fsvg%3E")}
-.cal-ev.ic-tavolozza::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFDF9%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203a9%209%200%201%200%200%2018c1.3%200%202-.8%202-1.8%200-1.2-1-1.6-1-2.7%200-1%20.8-1.5%201.8-1.5H17a4%204%200%200%200%204-4C21%206.6%2017%203%2012%203z%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%2211%22%20r%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2210.5%22%20cy%3D%227%22%20r%3D%22.9%22%2F%3E%3Ccircle%20cx%3D%2215.5%22%20cy%3D%227.5%22%20r%3D%22.9%22%2F%3E%3C%2Fsvg%3E")}
-.cal-ev.ic-gomitolo::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFDF9%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%227.5%22%2F%3E%3Cpath%20d%3D%22M5.2%207c4%20.6%208.6%204.3%2010.4%2010M3.8%2011.5c3%20.4%206.2%202.6%207.6%206.8M8.6%204c4.2%201.3%208.6%205.4%209.8%2010.4%22%2F%3E%3Cpath%20d%3D%22M16.5%2016.5c1.6%201.8%203%203%205%203.5%22%2F%3E%3C%2Fsvg%3E")}
-.cal-ev.ic-fiore::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23FFFDF9%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M12%2010.2C9.5%207.5%209.8%203.8%2012%203c2.2.8%202.5%204.5%200%207.2zM13.8%2012c2.7-2.5%206.4-2.2%207.2%200-.8%202.2-4.5%202.5-7.2%200zM12%2013.8c2.5%202.7%202.2%206.4%200%207.2-2.2-.8-2.5-4.5%200-7.2zM10.2%2012C7.5%2014.5%203.8%2014.2%203%2012c.8-2.2%204.5-2.5%207.2%200z%22%2F%3E%3C%2Fsvg%3E")}
 
 /* apertura: un solo tasto */
 @media (min-width:701px){.hero-foto .ctas{grid-template-columns:260px}}
@@ -1146,9 +1093,6 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
 
 /* ===== 22/12/2026: etichette novità leggibili, giorni di chiusura, scelta del giorno, corsi compatti, gallery ===== */
 .promo .etich{color:var(--panna)}
-.cal-tabs button.chiuso b,.cal-tabs button.chiuso.oggi b{text-decoration:line-through;opacity:.55}
-.cal-col.chiuso{background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(35,32,29,.045) 10px 20px)}
-.cal-col.chiuso .cal-vuoto b{display:block;font-size:17px;color:var(--nero)}
 .wz-chips.per-giorno{display:grid;gap:14px;justify-items:start}
 .g-riga{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;width:100%}
 .g-riga>b{font-size:15px}
@@ -1316,12 +1260,11 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
 
 /* ===== 23/12/2026: pulsanti semplici (Home, Corsi, Workshop, Prenota) ===== */
 .piana .btn{padding:13px 22px;min-height:48px;border-radius:10px;border:2px solid var(--fucsia);background:var(--fucsia);color:#fff;box-shadow:none;transform:none;filter:none;font-size:16px;transition:transform .14s cubic-bezier(.23,1,.32,1),background .14s ease}
-.piana .btn::before,.piana .btn::after,.piana .cal-ev::before,.piana .cal-ev::after,.piana .badge-new::before,.piana .badge-new::after{display:none}
+.piana .btn::before,.piana .btn::after,.piana .badge-new::before,.piana .badge-new::after{display:none}
 .piana .btn.ghost{background:transparent;color:var(--fucsia);border-color:var(--fucsia)}
 .piana .btn.wa{background:#1C7043;border-color:#1C7043}
 .piana .btn:active{transform:scale(.97);box-shadow:none}
 .piana .nav .btn{padding:9px 20px;min-height:44px}
-.piana .cal-ev{box-shadow:none;border-radius:8px}
 .piana .badge-new{outline:0;box-shadow:none;border-radius:5px;letter-spacing:0;text-transform:none;font-size:13px;font-weight:700;padding:4px 9px}
 @media (hover:hover) and (pointer:fine){.piana .btn:hover{background:#6F1524;color:#fff;border-color:#6F1524;box-shadow:none;transform:none}.piana .btn.wa:hover{background:#155A35;border-color:#155A35}}
 /* apertura della home su telefono: i pulsanti restano sempre sopra la barra in basso */
@@ -1391,3 +1334,43 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
   .pag-ws .loc-grid figcaption{font-size:14.5px;line-height:1.35}
   .pag-ws .loc-grid figcaption small{display:none}
 }
+
+/* ===== 23/12/2026: orario settimanale come elenco per giorno ===== */
+.or{margin-top:20px}
+.or-gg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.or-gg button{display:grid;justify-items:center;gap:1px;min-height:58px;padding:8px 0;border:2px solid #DDD0C2;border-radius:10px;background:#fff;color:var(--nero);font:600 13px var(--f-body);cursor:pointer;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.or-gg button b{font-size:18px;line-height:1.2}
+.or-gg button.chiuso{color:#756C64}
+.or-gg button.chiuso b{text-decoration:line-through}
+.or-gg button[aria-pressed=true]{background:var(--nero);border-color:var(--nero);color:#fff}
+.or-gg button:active{transform:scale(.96)}
+.or-g{display:none}
+.or-g.ora{display:block}
+.or-g h3{font-family:var(--f-body);font-weight:700;font-size:17px;letter-spacing:0;margin:20px 0 4px}
+.or-f{display:grid;grid-template-columns:108px 1fr;border-top:1px solid var(--linea)}
+.or-f>span{padding-top:13px;font-size:15px;font-weight:600;color:var(--inchiostro);font-variant-numeric:tabular-nums}
+.or-f a{display:flex;align-items:center;flex-wrap:wrap;gap:0 9px;min-height:48px;color:var(--nero);font-size:17px;font-weight:700;text-decoration:none}
+.or-f a i{width:10px;height:10px;border-radius:50%;flex:none}
+.or-f a small{font-size:14px;font-weight:500;color:var(--inchiostro)}
+.or-v{padding:16px 0;border-top:1px solid var(--linea);color:var(--inchiostro)}
+.or-v b{color:var(--nero)}
+.hm-orari{background:var(--carta);padding-block:44px 40px;scroll-margin-top:60px}
+.hm-orari .wrap>p{margin-top:6px;color:var(--inchiostro)}
+@media (hover:hover) and (pointer:fine){.or-f a:hover{text-decoration:underline;text-underline-offset:4px}.or-gg button:hover{border-color:var(--nero)}}
+@media (min-width:801px){
+  .hm-orari{padding-block:72px}
+  .or{margin-top:32px}
+  .or-gg{display:none}
+  .or-corpo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+  .or-g,.or-g.ora{display:block}
+  .or-g h3{margin:0 0 6px;padding-bottom:10px;border-bottom:2px solid var(--nero)}
+  .or-g h3 span{font-weight:500;color:var(--inchiostro)}
+  .or-g.oggi h3{color:var(--fucsia);border-color:var(--fucsia)}
+  .or-f{grid-template-columns:1fr;border-top:0;border-bottom:1px solid var(--linea);padding:9px 0 7px}
+  .or-f>span{padding-top:0;font-size:14px}
+  .or-f a{min-height:30px;font-size:16px}
+  .or-f a small{flex-basis:100%;padding-left:19px}
+  .or-v{border-top:0}
+}
+@media (min-width:801px) and (max-width:1000px){.or-corpo{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:32px}}
+@media (prefers-reduced-motion:reduce){.or-gg button{transition:none}.or-gg button:active{transform:none}}
