@@ -367,6 +367,20 @@
     if(eventi.length){ var sj = document.createElement('script'); sj.type = 'application/ld+json'; sj.textContent = JSON.stringify({'@context':'https://schema.org', '@graph': eventi}); document.head.appendChild(sj); }
   }
 
+  // ---------- workshop: schede compatte, i dettagli si aprono al tocco ----------
+  arts.forEach(function(a){
+    var txt = $('.ws-txt', a), info = $('.ws-info', a); if(!txt || !info) return;
+    var b = el('button', 'ws-apri'); b.type = 'button';
+    a._apri = function(si){ a.classList.toggle('chiuso', !si); b.setAttribute('aria-expanded', !!si); b.textContent = si ? 'Chiudi i dettagli' : 'Tutti i dettagli'; };
+    b.addEventListener('click', function(){ a._apri(a.classList.contains('chiuso')); if(a.classList.contains('chiuso')) a.scrollIntoView({block:'nearest'}); });
+    var ct = $('.ctas', txt); txt.insertBefore(b, ct ? ct.nextSibling : null); a._apri(false);
+  });
+  function apriWs(){ var a = /^#ws-/.test(location.hash) && document.getElementById(location.hash.slice(1)); if(a && a._apri){ a._apri(true); a.scrollIntoView(); } }
+  if(arts.length){
+    apriWs(); window.addEventListener('hashchange', apriWs);
+    document.addEventListener('click', function(e){ var l = e.target.closest && e.target.closest('a[href^="#ws-"]'); if(l && l.getAttribute('href') === location.hash) setTimeout(apriWs, 0); });
+  }
+
   // ---------- tocchi su Chiama / WhatsApp / Prenota, con la pagina di partenza ----------
   document.addEventListener('click', function(e){
     var a = e.target.closest && e.target.closest('a,button'); if(!a) return;

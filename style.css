@@ -1244,10 +1244,10 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
 @media (max-width:700px){
   html.ha-barra .barra{transition:transform .2s cubic-bezier(.23,1,.32,1)}
   html.ha-barra.in-modulo .barra{transform:translateY(110%);visibility:hidden}
-  .pag-prenota .page-head{padding-block:18px 14px}
-  .pag-prenota .page-head .lead,.pag-prenota .page-head .crumbs{display:none}
-  .pag-prenota .page-head h1{font-size:34px}
-  .pag-prenota .page-head h1 br{display:none}
+  .pag-corta .page-head{padding-block:18px 14px}
+  .pag-corta .page-head .lead,.pag-corta .page-head .crumbs{display:none}
+  .pag-corta .page-head h1{font-size:34px}
+  .pag-corta .page-head h1 br{display:none}
   .pag-prenota #prenota{padding-top:16px}
   .sp-g{grid-template-columns:1fr;gap:4px}
   .sp-g>b{line-height:1.4}
@@ -1313,3 +1313,81 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
   .hm-gift .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px}
 }
 @media (prefers-reduced-motion:reduce){.hm-b{transition:none}.hm-b:active{transform:none}}
+
+/* ===== 23/12/2026: pulsanti semplici (Home, Corsi, Workshop, Prenota) ===== */
+.piana .btn{padding:13px 22px;min-height:48px;border-radius:10px;border:2px solid var(--fucsia);background:var(--fucsia);color:#fff;box-shadow:none;transform:none;filter:none;font-size:16px;transition:transform .14s cubic-bezier(.23,1,.32,1),background .14s ease}
+.piana .btn::before,.piana .btn::after,.piana .cal-ev::before,.piana .cal-ev::after,.piana .badge-new::before,.piana .badge-new::after{display:none}
+.piana .btn.ghost{background:transparent;color:var(--fucsia);border-color:var(--fucsia)}
+.piana .btn.wa{background:#1C7043;border-color:#1C7043}
+.piana .btn:active{transform:scale(.97);box-shadow:none}
+.piana .nav .btn{padding:9px 20px;min-height:44px}
+.piana .cal-ev{box-shadow:none;border-radius:8px}
+.piana .badge-new{outline:0;box-shadow:none;border-radius:5px;letter-spacing:0;text-transform:none;font-size:13px;font-weight:700;padding:4px 9px}
+@media (hover:hover) and (pointer:fine){.piana .btn:hover{background:#6F1524;color:#fff;border-color:#6F1524;box-shadow:none;transform:none}.piana .btn.wa:hover{background:#155A35;border-color:#155A35}}
+/* apertura della home su telefono: i pulsanti restano sempre sopra la barra in basso */
+@media (max-width:800px){
+  .hm-hero .hero-bg{height:clamp(110px,calc(100vh - 470px),340px);height:clamp(110px,calc(100svh - 405px),340px)}
+  .hm-hero .wrap{padding-block:20px 26px}
+  .hm-hero.hero h1{font-size:clamp(36px,10.6vw,60px)}
+  .hm-hero .lead.sub{margin-top:10px}
+  .hm-hero .hm-az{margin-top:18px}
+}
+/* Corsi e Workshop piu' corte */
+.pag-corta .invito{background:var(--rosa);padding-block:44px 48px}
+.pag-corta .invito h2,.pag-corta #orari h2,.pag-ws h2{font-size:clamp(32px,4.4vw,52px)!important}
+.pag-corta .invito p{margin-top:8px;max-width:56ch}
+.pag-corta .invito .chiaro{border-color:var(--fucsia)}
+.ser-link{display:inline-flex;align-items:center;min-height:44px}
+.pag-corsi .card-c .eyebrow,.pag-corsi .card-c .mano,.pag-corsi .card-c .more{display:none}
+.pag-corsi .card-c{box-shadow:none;border:1px solid var(--linea);border-radius:10px}
+.pag-corsi .chips button{min-height:44px;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;border-radius:10px;border:2px solid #DDD0C2;background:#fff;color:var(--nero);padding:8px 14px}
+.pag-corsi .chips button[aria-pressed=true]{background:var(--nero);border-color:var(--nero);color:#fff}
+.pag-corsi .meta span:first-child{display:none}
+.pag-corsi .meta span{border:0;padding:0;background:none;color:var(--inchiostro);font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
+.ws-apri{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0;border:0;background:none;color:var(--fucsia);font:700 16px var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.ws.chiuso .ws-prose p:nth-child(n+2),.ws.chiuso .ws-info,.ws.chiuso .ws-apri~*{display:none}
+.pag-ws .ws-txt>.mano{font-family:var(--f-body)!important;font-weight:600;font-size:17px!important;color:var(--nero)!important;line-height:1.4!important;margin-top:8px}
+.pag-ws .ws-loc .locandina{transform:none}
+.pag-ws .ws h3{font-size:clamp(28px,3.4vw,42px)}
+.pag-ws .ws-data{letter-spacing:0;text-transform:none;font-size:15px}
+.pag-ws .ws-list{gap:clamp(32px,5vw,64px);margin-top:clamp(28px,5vw,56px)}
+@media (min-width:861px){.pag-ws .ws{grid-template-columns:minmax(0,340px) minmax(0,1fr)}.pag-ws .ws.rev .ws-loc{order:0}}
+@media (max-width:860px){
+  .pag-ws .ws{grid-template-columns:104px minmax(0,1fr);gap:16px;border-top:1px solid var(--linea);padding-top:20px}
+  .pag-ws .ws-loc img{width:104px;height:130px;object-fit:cover}
+  .pag-ws .ws.chiuso .ws-prose,.pag-ws .ws.chiuso .ws-data{display:none}
+  .pag-ws .ws.chiuso h3{margin-top:0}
+  .pag-ws .ws-data b{white-space:nowrap}
+  .pag-ws .ws:not(.chiuso){grid-template-columns:1fr}
+  .pag-ws .ws:not(.chiuso) .ws-loc img{width:100%;height:auto}
+  .pag-ws .ws .ctas{display:none}
+  .pag-ws .ws:not(.chiuso) .ctas{display:flex}
+}
+@media (max-width:700px){
+  .pag-corta main>section{padding-block:36px}
+  .pag-corta main>section .eyebrow{display:none}
+  .pag-corta main>section .h-sec{margin-top:0!important}
+  .pag-corsi .page-head{padding-bottom:4px}
+  .pag-corsi .page-head p[style]{margin-top:4px!important}
+  .pag-corsi main>section:first-of-type{padding-top:18px!important}
+  .pag-corsi .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter);scrollbar-width:none}
+  .pag-corsi .chips::-webkit-scrollbar{display:none}
+  .pag-corsi .chips button{flex:none}
+  .pag-corsi .catalogo{gap:0;margin-top:10px}
+  .pag-corsi .card-c{flex-direction:row;gap:14px;align-items:flex-start;border:0;border-bottom:1px solid var(--linea);border-radius:0;padding:14px 0;background:none;overflow:visible}
+  .pag-corsi .card-c[hidden]{display:none}
+  .pag-corsi .card-c .ph{width:104px;height:124px;aspect-ratio:auto;flex:none;border-radius:8px;overflow:hidden}
+  .pag-corsi .card-c .ph img{width:100%;height:100%;object-fit:cover}
+  .pag-corsi .card-c .b{padding:0;gap:4px}
+  .pag-corsi .card-c h3{font-family:var(--f-body);font-weight:700;font-size:18px;line-height:1.25;letter-spacing:0}
+  .pag-corsi .card-c p.c-desc{line-height:1.4}
+  .pag-corsi .card-c .row-cta{padding-top:0;margin-top:0}
+  .pag-corsi .card-c .prezzo-mini{font:700 16px var(--f-body);color:var(--nero)}
+  .pag-corsi .badge-new{top:auto;bottom:0;left:0;right:0;border-radius:0;text-align:center;font-size:12.5px;padding:4px 2px}
+  .pag-ws .loc-grid,.pag-ws .masonry{display:flex;columns:auto;gap:12px;overflow-x:auto;margin:18px calc(var(--gutter)*-1) 0;padding:0 var(--gutter) 8px;scroll-snap-type:x proximity;scroll-padding-left:var(--gutter)}
+  .pag-ws .loc-grid figure,.pag-ws .masonry .gimg{flex:none;width:44vw;max-width:210px;margin:0;scroll-snap-align:start}
+  .pag-ws .loc-grid .locandina{margin:0}
+  .pag-ws .loc-grid img,.pag-ws .masonry img{width:100%;aspect-ratio:4/5;height:auto;object-fit:cover}
+  .pag-ws .loc-grid figcaption{font-size:14.5px;line-height:1.35}
+  .pag-ws .loc-grid figcaption small{display:none}
+}

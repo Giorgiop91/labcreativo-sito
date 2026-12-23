@@ -446,7 +446,9 @@ def main():
         h = '<div class="ctas">'
         # iscrizioni solo su WhatsApp, come per i corsi (deciso da Giorgio il 20/12/2026: niente link a Eventbrite sul sito)
         h += f'<a class="btn wa" href="https://wa.me/{WA}?text={_q(testo)}" target="_blank" rel="noopener">{"Lista d&#x27;attesa su WhatsApp" if ws_stato(w) == "Completo" else "Iscriviti su WhatsApp"} ↗</a>'
-        h += '<a class="btn ghost" href="#prenota">Usa il modulo</a></div>'
+        if ws_stato(w) != 'Completo':  # apre il modulo della pagina Prenota con questo workshop gia' scelto
+            h += f'<a class="btn ghost" href="prenota.html?corso={urllib.parse.quote(w["titolo"] + " – " + data_lunga(d(w["data"])).lower())}">Usa il modulo</a>'
+        h += '</div>'
         return h
 
     def ws_data_span(w):
