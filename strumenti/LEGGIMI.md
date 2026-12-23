@@ -10,7 +10,18 @@ home: elenco dei corsi con giorni e prezzo, prossimi workshop (tra i segni HOME-
 Se accanto a corsi.json c'è chiusure.json (documento config/chiusure del Registro), i giorni di chiusura
 finiscono in config.json e il calendario del sito li mostra come chiusi.
 
-Non tocca grafica, testi descrittivi e prezzi dei corsi (che nel Registro non ci sono).
+Dal listino (config/sito.listino): listino, riquadro prezzo, schede, home, corsi serali, formule del modulo, Gift Card,
+numero di lezioni nei testi, lezione di prova (compare e sparisce con la voce "Lezione di prova" a 0 €), dati per Google.
+Dai turni: numero di turni o orario in cima alla pagina e nel riquadro, "Quando", insegnanti (solo nome), "nuovo corso da <mese>".
+Workshop: anche i dati per Google (evento, prezzo, posti esauriti) e gli importi Gift Card.
+Corsi chiusi o tolti dal Registro: finiscono in config.json (corsiOff) e spariscono da elenchi, menu e modulo.
+Corsi nuovi senza pagina: scheda in Corsi, home, orario, serali e modulo.
+
+Locandine: hanno orari e prezzi stampati nell'immagine. `data-mostra` dice quali dati contengono, `data-vale` l'impronta
+dei dati con cui erano giuste: se il Registro cambia la locandina si nasconde da sola (nei workshop va una foto del Lab).
+Quando metti una locandina nuova svuota `data-vale=""`: l'impronta si riscrive al primo giro.
+
+Non tocca grafica e testi descrittivi (programma, materiali, numero massimo di partecipanti, domande frequenti).
 Rieseguirlo con gli stessi dati non cambia nulla.
 
 Modulo di prenotazione: un corso del Registro senza pagina sul sito entra da solo nel modulo con i suoi turni

@@ -345,10 +345,10 @@
     });
   });
 
-  // ---------- workshop: prossime date in cima, come un calendario (+ dati per Google) ----------
+  // ---------- workshop: prossime date in cima, come un calendario ----------
   var wsNav = $('nav.ws-nav'), arts = $$('article.ws');
   if(wsNav && arts.length){
-    var MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], GG = ['dom','lun','mar','mer','gio','ven','sab'], oggiISO = new Date().toISOString().slice(0, 10), eventi = [];
+    var MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], GG = ['dom','lun','mar','mer','gio','ven','sab'], oggiISO = new Date().toISOString().slice(0, 10);
     var righe = arts.map(function(a){
       var iso = a.dataset.until; if(!iso || iso < oggiISO) return '';
       var d = new Date(iso + 'T12:00:00'), tit = ($('h3', a) || {}).textContent || '';
@@ -357,15 +357,6 @@
       var quota = dd['Quota'] || (($('.ws-data b', a) || {}).textContent || ''), testo = a.textContent;
       var stato = /Completo/.test(testo) ? 'Completo' : /Ultimi posti/i.test(testo) ? 'Ultimi posti' : '';
       var cta = $('.ctas a.btn', a), href = cta ? cta.getAttribute('href') : '#' + a.id;
-      var hhmm = function(t){ var p = t.replace('.', ':').split(':'); return ('0' + p[0]).slice(-2) + ':' + p[1]; };
-      if(ore){
-        var ev = {'@type':'Event', name: tit, startDate: iso + 'T' + hhmm(ore[1]) + ':00+01:00', eventStatus:'https://schema.org/EventScheduled', eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
-          location: {'@type':'Place', name:'LabCreativo', address: {'@type':'PostalAddress', streetAddress:'Via Merulana 198', addressLocality:'Roma', addressCountry:'IT'}},
-          organizer: {'@type':'Organization', name:'LabCreativo', url:'https://www.labcreativo.it/'}, image: [location.origin + location.pathname.replace(/[^/]*$/, '') + (($('img', a) || {}).getAttribute ? $('img', a).getAttribute('src') : '')], url: location.href.split('#')[0] + '#' + a.id};
-        if(ore[2]) ev.endDate = iso + 'T' + hhmm(ore[2]) + ':00+01:00';
-        var pz = /(\d+(?:[.,]\d+)?)\s*€/.exec(quota); if(pz) ev.offers = {'@type':'Offer', price: pz[1].replace(',', '.'), priceCurrency:'EUR', availability: stato === 'Completo' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock', url: ev.url};
-        eventi.push(ev);
-      }
       return '<div class="wc-r"><div class="wc-d"><span>' + GG[d.getDay()] + '</span><b>' + d.getDate() + '</b><span>' + MESI[d.getMonth()] + '</span></div>' +
         '<div class="wc-t"><h3>' + esc(tit) + '</h3><p>' + esc([ore ? ore[0].replace(/^ore\s*/, 'ore ') : '', dd['Durata'] || '', quota].filter(Boolean).join(' · ')) + '</p>' + (stato ? '<em class="wc-s' + (stato === 'Completo' ? ' pieno' : '') + '">' + stato + '</em>' : '') + '</div>' +
         '<div class="wc-b">' + (stato === 'Completo' ? '' : '<a class="btn wa" href="' + esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>Iscriviti su WhatsApp</a>') + '<a class="wc-dett" href="#' + a.id + '">Dettagli ↓</a></div></div>';
@@ -374,7 +365,6 @@
       var wc = el('div', 'wc', righe);
       wsNav.parentNode.insertBefore(wc, wsNav); wsNav.hidden = true;
     }
-    if(eventi.length){ var sj = document.createElement('script'); sj.type = 'application/ld+json'; sj.textContent = JSON.stringify({'@context':'https://schema.org', '@graph': eventi}); document.head.appendChild(sj); }
   }
 
   // ---------- workshop: schede compatte, i dettagli si aprono al tocco ----------
