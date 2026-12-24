@@ -132,7 +132,7 @@
     var nTurni = $$('.orari .slots span').length;
     var prova = /prova gratuita/i.test(($('.c-hero') || {}).textContent + ' ' + (($('.prezzo') || {}).textContent || ''));
     var box = el('div', 'c-quick wrap',
-      '<div class="cq-i"><span>Per chi</span><b>' + esc(testo('livello') || meta[0] || 'Tutti i livelli') + '</b></div>' +
+      '<div class="cq-i"><span>Per chi</span><b>' + esc(testo('livello') || meta[0] || 'Tutti i livelli') + '</b>' + (/^massimo/i.test(testo('gruppi')) ? '<small>' + esc(testo('gruppi')) + '</small>' : '') + '</div>' +
       (prezzo ? '<div class="cq-i"><span>Quota</span><b>' + esc(prezzo) + '</b>' + (sotto ? '<small>' + esc(sotto) + '</small>' : '') + '</div>' : '') +
       '<div class="cq-i"><span>Quando</span><b>' + esc(meta[1] || (nTurni ? nTurni + (nTurni === 1 ? ' turno' : ' turni a scelta') : 'Nuove date in arrivo')) + '</b>' + (nTurni ? '<a href="#" data-cq-orari>vedi giorni e orari</a>' : '') + '</div>' +
       '<div class="cq-i"><span>Durata</span><b>' + esc(testo('durata lezione') || testo('durata') || '2 ore a lezione') + '</b></div>' +

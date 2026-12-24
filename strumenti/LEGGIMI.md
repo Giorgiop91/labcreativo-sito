@@ -30,7 +30,18 @@ come titolo; `-` = workshop diverso, scheda semplice. L'elenco che si vede nel R
 workshop.html si salvano da sole nella scheda (serve `data-scheda` nell'articolo). Le schede non in programma compaiono fra le
 locandine dei workshop gia' fatti (segni WS-FATTI).
 
-Non tocca grafica e testi descrittivi (programma, materiali, numero massimo di partecipanti, domande frequenti).
+Posti: con i posti nei turni del Registro (`posti`) e gli iscritti contati dall'app (`config/sito.occupati`, solo numeri) escono
+"Massimo N partecipanti", "ultimi posti" (2 o meno) e "completo". Un turno completo resta nel modulo come lista d'attesa.
+
+Testi e regole scritti nel Registro (Report -> Sito web, `config/sito.testi`): `corsi.{nome}.nota` (sotto gli orari), `.recuperi`
+(pagina e domande frequenti), `.durata`; `giftMesi`; `apertura.lv` e `.sab` (dati per Google). Nelle pagine il posto e' segnato con
+`data-testo="..."`; vuoto = non si vede.
+
+`controlla.py` si lancia dopo `aggiorna.py`, con gli stessi file: confronta orari, prezzi, date, lezioni, insegnanti, telefono,
+foto e collegamenti delle pagine con il Registro e stampa solo cio' che non torna. Di notte finisce in `config/sito.controllo` e si
+vede nell'app (Controlli e Sito web). I numeri che non vengono dal Registro (es. costo dei materiali) vanno in `<span data-libero>`.
+
+Non tocca grafica e testi descrittivi (programma, materiali, domande frequenti non segnate).
 Rieseguirlo con gli stessi dati non cambia nulla.
 
 Modulo di prenotazione: un corso del Registro senza pagina sul sito entra da solo nel modulo con i suoi turni

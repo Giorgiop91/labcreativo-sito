@@ -36,6 +36,7 @@ CORSI = {
 WS_FISSI = ('Workshop – prossimo evento', 'Laboratorio o corso personalizzato')
 WA = '393881626760'
 FASCE_OFF = {}
+OCCUPATI = {}  # turno -> persone iscritte (config/sito.occupati: solo numeri, li scrive l'app Registro)
 # pagina dei corsi serali: foto e frase di ogni corso (orari e prezzi arrivano dal Registro)
 SERALI = {
     'Cucito': ('cucito-05', 'Per chi parte da zero: impari a usare la macchina e cuci le tue prime borse e pochette.'),
@@ -103,7 +104,11 @@ def fasce_attive(corso, oggi):
             primo = primo_giorno(f['dal'], f['giorno'])
             if primo > oggi:
                 inizio = primo
-        out.append({'g': f['giorno'], 'i': f['inizio'], 'f': f['fine'], 'dal': inizio, 'ins': (f.get('insegnante') or '').strip()})
+        # posti: stesse soglie del testo "Orari e workshop" dell'app (2 posti o meno = ultimi posti)
+        posti, occ = int(f.get('posti') or 0), OCCUPATI.get(f.get('id'))
+        liberi = posti - int(occ) if posti > 0 and isinstance(occ, (int, float)) else None
+        out.append({'g': f['giorno'], 'i': f['inizio'], 'f': f['fine'], 'dal': inizio, 'ins': (f.get('insegnante') or '').strip(), 'posti': posti,
+                    'st': '' if liberi is None else 'completo' if liberi <= 0 else 'ultimi posti' if liberi <= 2 else ''})
     return sorted(out, key=lambda x: (x['g'], x['i']))
 
 
@@ -121,16 +126,18 @@ def gruppi(fasce):
         per.setdefault(f['g'], []).append(f)
     firme = {}
     for g, l in per.items():
-        firma = tuple((x['i'], x['f'], x['dal']) for x in l)
+        firma = tuple((x['i'], x['f'], x['dal'], x['st']) for x in l)
         firme.setdefault(firma, []).append(g)
     out = []
     for firma, gs in sorted(firme.items(), key=lambda kv: min(kv[1])):
         etich = unisci_giorni(sorted(gs))
         slots = []
-        for i, f, dal in firma:
+        for i, f, dal, st in firma:
             t = f"{i}–{f}"
             if dal:
                 t += f" · dal {dal.day} {MESI[dal.month - 1]}"
+            if st:
+                t += ' · ' + st
             slots.append(t)
         out.append((etich, slots))
     return out
@@ -320,6 +327,8 @@ def main():
     wsl = json.load(open(fw, encoding='utf-8'))
     sito = json.load(open(fs, encoding='utf-8'))
     FASCE_OFF.update(sito.get('fasceOff') or {})
+    OCCUPATI.update(sito.get('occupati') or {})
+    testi = sito.get('testi') or {}  # testi e regole scritti nel Registro (Report -> Sito web)
 
     attivi = {}  # nome -> fasce
     spenti = {n for n, v in (sito.get('corsi') or {}).items() if isinstance(v, dict) and v.get('on') is False}
@@ -447,6 +456,8 @@ def main():
                     t = f"{f['i']}–{f['f']}"
                     if f['dal']:
                         t += f" · dal {f['dal'].day} {MESI[f['dal'].month - 1][:3]}"
+                    if f['st']:
+                        t += ' · ' + f['st']
                     sp += f"<span>{t}</span>"
                 parti.append(f'<a href="{pg}"><b>{esc(lab)}</b>{sp}</a>')
             celle.append('<td>' + ''.join(parti) + '</td>')
@@ -466,15 +477,23 @@ def main():
             t = f"{GIORNI[f['g']]} · {f['i']}–{f['f']}"
             if f['dal']:
                 t += f" · dal {f['dal'].day} {MESI[f['dal'].month - 1]}"
+            if f['st']:  # un turno pieno resta nel modulo: chi lo sceglie chiede la lista d'attesa
+                t += ' · ' + ("completo, lista d'attesa" if f['st'] == 'completo' else f['st'])
             out.append(t)
         return out
+
+    def pieno(nome):
+        fa = attivi.get(nome) or []
+        return bool(fa) and all(x['st'] == 'completo' for x in fa)
 
     def meta_turni(nome):
         sc = scelte(nome)
         if not sc:
             return 'Nuove date in arrivo'
         if len(sc) == 1:
-            return sc[0].replace(' · ', ' ', 1)
+            return sc[0].replace(' · ', ' ', 1).replace(", lista d'attesa", '')
+        if pieno(nome):
+            return "Al completo: lista d'attesa"
         return f'{len(sc)} turni a scelta'
 
     def home_giorni(nome):
@@ -520,6 +539,8 @@ def main():
                 q = Q.get(nome)
                 if q:
                     prezzo = prezzo_txt(q) + (', ' + q['n'] if q['n'] else '')
+            if pieno(nome):
+                segni += '<i>Al completo</i>'
             if nuovo and oggi <= d(nuovo):
                 segni += f'<i data-until="{nuovo}">Nuovo</i>'
             out += (f'<a class="hm-c" href="{esc(pg)}"><img src="img/foto/{foto}.jpg" alt="" width="96" height="96" loading="lazy" style="object-position:{punto}">'
@@ -626,6 +647,42 @@ def main():
         via = '<section hidden class="persone" id="locandina">' in s  # senza locandina sparisce anche il pulsante in alto
         return re.sub(r'<a (?:hidden )?([^>]*href="#locandina")', lambda m: '<a ' + ('hidden ' if via else '') + m.group(1), s)
 
+    def testi_corso(s, nome):
+        """frasi della pagina che si scrivono nel Registro: sotto gli orari, recuperi, durata. Vuota = non si vede; assente = resta quella della pagina"""
+        tc = (testi.get('corsi') or {}).get(nome) or {}
+
+        def metti(m):
+            tag, att, k = m.group(1), m.group(2), m.group(3)
+            if not isinstance(tc.get(k), str):
+                return m.group(0)
+            t = re.sub(r'\s+', ' ', tc[k]).strip()
+            prima = re.search(r'data-prima="([^"]*)"', att)
+            att = att.replace(' hidden', '') + ('' if t else ' hidden')
+            return f'<{tag}{att}>' + ((prima.group(1) if prima else '') + esc(t) if t else '') + f'</{tag}>'
+        s = re.sub(r'<(p|li)((?: [^>]*?)? data-testo="(\w+)"[^>]*)>.*?</\1>', metti, s, flags=re.S)
+        return re.sub(r'<div data-se-testo="(\w+)"(?: hidden)?>', lambda m: m.group(0) if not isinstance(tc.get(m.group(1)), str) else
+                      f'<div data-se-testo="{m.group(1)}"' + ('' if tc[m.group(1)].strip() else ' hidden') + '>', s)
+
+    def faq_recuperi():
+        """domanda sui recuperi (Contatti): le stesse frasi delle pagine dei corsi"""
+        h = ''
+        for n in CORSI:
+            t = re.sub(r'\s+', ' ', str(((testi.get('corsi') or {}).get(n) or {}).get('recuperi') or '')).strip()
+            if n in attivi and t:
+                h += f'<p><b>{esc(CORSI[n][2])}.</b> {esc(t)}</p>'
+        return h or '<p>Si concordano con la segreteria: scrivici appena sai di non poter venire.</p>'
+
+    def apertura(s):
+        """orari di apertura nei dati per Google, dal Registro"""
+        ap = testi.get('apertura') or {}
+        ok = lambda v: isinstance(v, list) and len(v) == 2 and all(re.fullmatch(r'\d\d:\d\d', str(x)) for x in v)
+        if not (ok(ap.get('lv')) or ok(ap.get('sab'))):
+            return s
+        gg = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+        voci = ([(gg, ap['lv'])] if ok(ap.get('lv')) else []) + ([(['Saturday'], ap['sab'])] if ok(ap.get('sab')) else [])
+        nuovo = '"openingHoursSpecification": ' + json.dumps([{'@type': 'OpeningHoursSpecification', 'dayOfWeek': g, 'opens': a, 'closes': b} for g, (a, b) in voci])
+        return re.sub(r'"openingHoursSpecification": \[.*?\}\]', lambda m: nuovo, s, flags=re.S)
+
     def pagina_corso(s, nome):
         """tutto cio' che nella pagina di un corso dipende dal Registro, oltre a orari e listino"""
         carte = []
@@ -647,6 +704,20 @@ def main():
                 s = re.sub(rf'(<h4>{titolo}</h4><p>)[^<]*', lambda m: m.group(1) + esc(val), s, count=1)
         if attivi.get(nome):
             riga('Quando', home_giorni(nome))
+        # numero massimo di partecipanti: dai posti dei turni, quando ci sono in tutti
+        pp = [x['posti'] for x in attivi.get(nome, [])]
+        G0 = r'<div data-reg="gruppi"><h4>Gruppi</h4><p>[^<]*</p></div>'
+        if pp and all(pp):
+            nuovo = f'<div data-reg="gruppi"><h4>Gruppi</h4><p>Massimo {max(pp)} partecipanti</p></div>'
+            for pat in (G0, r'<div><h4>Gruppi</h4><p>[^<]*</p></div>'):
+                if re.search(pat, s):
+                    s = re.sub(pat, nuovo, s, count=1)
+                    break
+            else:
+                s = re.sub(r'(<div class="schede">.*?<h4>Dove</h4><p>[^<]*</p></div>)', lambda m: m.group(1) + nuovo, s, count=1, flags=re.S)
+        else:  # posti tolti dal Registro: via il numero
+            s = re.sub(G0, '<div><h4>Gruppi</h4><p>Piccoli gruppi, con supporto individuale</p></div>', s, count=1)
+        s = testi_corso(s, nome)
         ii = insegnanti(nome)
         riga('Insegnant[ei]', elenco(ii) if ii else '')
         if len(ii) > 1:
@@ -684,6 +755,10 @@ def main():
                 if g.get('@type') == 'Course':
                     if q and 'offers' in g:
                         g['offers']['price'] = f"{q['prezzo']:g}"
+                        if pieno(nome):
+                            g['offers']['availability'] = 'https://schema.org/SoldOut'
+                        else:
+                            g['offers'].pop('availability', None)
                     ist = g.get('hasCourseInstance') or {}
                     if ii and 'instructor' in ist:
                         pp = [{'@type': 'Person', 'name': n} for n in ii]
@@ -760,7 +835,7 @@ def main():
         for n in ordine:
             pg, voce, _ = pagina(n)
             foto, frase = SERALI.get(n, ('lab-sala', _desc(n)))
-            turni = ''.join(f"<li><b>{GIORNI[f['g']]}</b> {f['i']}–{f['f']}" + (f" <small>dal {f['dal'].day} {MESI[f['dal'].month - 1]}</small>" if f['dal'] else '') + '</li>' for f in voci[n])
+            turni = ''.join(f"<li><b>{GIORNI[f['g']]}</b> {f['i']}–{f['f']}" + (f" <small>dal {f['dal'].day} {MESI[f['dal'].month - 1]}</small>" if f['dal'] else '') + (f" <small>{f['st']}</small>" if f['st'] else '') + '</li>' for f in voci[n])
             schede += (f'<article class="ser-c"><a class="ser-f" href="{pg}" tabindex="-1" aria-hidden="true"><img src="img/foto/{foto}.jpg" alt="" loading="lazy"></a>'
                        f'<div class="ser-t"><h3><a href="{pg}">{esc(voce)}</a></h3>' + (f'<p>{esc(frase)}</p>' if frase else '') +
                        f'<ul class="ser-o">{turni}</ul>{quota(n)}'
@@ -963,6 +1038,14 @@ def main():
         s = re.sub(r'(<span data-reg="prova">).*?(</span>)', lambda m: m.group(1) + (f'Per {np} puoi fare una prova gratuita.' if np else '') + m.group(2), s, flags=re.S)
         s = re.sub(r'(<span data-reg="prova-faq">).*?(</span>)', lambda m: m.group(1) + (f'Sì, per {np} la prima lezione è gratuita: se continui, conta come la prima del pacchetto. Prenotala dal modulo.' if np else
                    'Al momento non ci sono lezioni di prova: scrivici e ti aiutiamo a scegliere il corso giusto.') + m.group(2), s, flags=re.S)
+        s = apertura(s)
+        s = re.sub(r'(<div data-reg="recuperi">).*?(</div>)', lambda m: m.group(1) + faq_recuperi() + m.group(2), s, count=1, flags=re.S)
+        mesi_gc = int(testi.get('giftMesi') or 0)
+        if mesi_gc:
+            txt = f"{mesi_gc} mes{'e' if mesi_gc == 1 else 'i'}"
+            s = re.sub(r'(<span data-testo="gift-mesi">)[^<]*', lambda m: m.group(1) + txt, s)
+            if f == 'regalo.html':
+                s = re.sub(r"(Valida )\d+ mes[ei]( dall)", lambda m: m.group(1) + txt + m.group(2), s)
         # gift card: importi proposti per corso
         if f in ('gift-card.html', 'crea-gift-card.html'):
             for pgc, L in LST.items():
