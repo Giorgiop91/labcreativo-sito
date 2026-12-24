@@ -651,7 +651,7 @@ def main():
             e.update({'eventStatus': 'https://schema.org/EventScheduled', 'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
                       'location': {'@type': 'Place', 'name': 'LabCreativo', 'address': {'@type': 'PostalAddress', 'streetAddress': 'Via Merulana 198', 'postalCode': '00185',
                                    'addressLocality': 'Roma', 'addressRegion': 'RM', 'addressCountry': 'IT'}},
-                      'image': 'https://www.labcreativo.it/' + (img.group(1) if img else 'img/og/index.jpg'), 'organizer': {'@id': 'https://www.labcreativo.it/#labcreativo'}})
+                      'image': 'https://www.labcreativo.it/' + (re.sub(r'img/web/([\w-]+)/([\w-]+)-\d+\.webp', r'img/\1/\2.jpg', img.group(1)) if img else 'img/og/index.jpg'), 'organizer': {'@id': 'https://www.labcreativo.it/#labcreativo'}})
             if w.get('prezzo') not in (None, ''):
                 e['offers'] = {'@type': 'Offer', 'price': f"{float(w['prezzo']):g}", 'priceCurrency': 'EUR',
                                'availability': 'https://schema.org/' + ('SoldOut' if ws_stato(w) == 'Completo' else 'InStock'), 'url': url}
