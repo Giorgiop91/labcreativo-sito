@@ -3,6 +3,7 @@
 
     python3 -I strumenti/verifica.py .
 
+Con --json stampa {"pagine", "errori"}: lo usa il giro di notte per mostrarli nel Registro (config/sito.verifica).
 Stampa gli errori ed esce con 1 se ce n'e' almeno uno. Solo libreria standard, piu' node se c'e'.
 Il confronto con i dati del Registro lo fa invece controlla.py.
 """
@@ -10,7 +11,8 @@ import sys, os, re, json, glob, shutil, subprocess
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
 
-R = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
+ARG = [a for a in sys.argv[1:] if a != '--json']
+R = os.path.abspath(ARG[0] if ARG else '.')
 SITO = 'https://www.labcreativo.it/'
 err = []
 
@@ -54,7 +56,7 @@ for n in ('index.html', 'corsi.html', 'workshop.html', 'prenota.html', 'contatti
 if '<div class="settimana">' not in testi.get('index.html', ''):
     err.append("index.html: manca l'orario settimanale")
 
-versioni = {}
+versioni, rotti = {}, {}
 for n, t in testi.items():
     p = P[n]
     if n not in rinvio:
@@ -81,9 +83,12 @@ for n, t in testi.items():
             continue
         via = unquote(u.path).lstrip('/') or ('index.html' if u.path == '/' else n)
         if not os.path.exists(os.path.join(R, via)):
-            err.append(f'{n}: collegamento a «{via}», che non esiste')
+            rotti.setdefault(via, []).append(n)
         elif u.fragment and via in P and via not in rinvio and unquote(u.fragment) not in P[via].id and f'data-f="{u.fragment}"' not in testi[via]:   # data-f = filtri della gallery
             err.append(f'{n}: collegamento a «{via}#{u.fragment}», punto che non esiste')
+for f, v in rotti.items():   # una voce sola per ogni file che manca
+    v = list(dict.fromkeys(v))
+    err.append(f'{f}: non esiste, ma ci portano {len(v)} pagine ({", ".join(v[:4])}{"…" if len(v) > 4 else ""})' if len(v) > 1 else f'{v[0]}: collegamento a «{f}», che non esiste')
 for f, v in versioni.items():
     if len(v) > 1:
         err.append(f'{f}: numero ?v= diverso tra le pagine ({", ".join(f"{k or chr(45)}: {len(x)}" for k, x in v.items())})')
@@ -112,6 +117,10 @@ for f in glob.glob(os.path.join(R, 'strumenti', '*.py')):
     except SyntaxError as e:
         err.append(f'{os.path.basename(f)}: errore nel codice (riga {e.lineno})')
 
+err = list(dict.fromkeys(err))
+if '--json' in sys.argv:
+    print(json.dumps({'pagine': len(testi), 'errori': err}, ensure_ascii=False))
+    sys.exit(0)
 su_github = os.environ.get('GITHUB_ACTIONS') == 'true'
 for e in err:
     print(('::error::' if su_github else '- ') + e)
