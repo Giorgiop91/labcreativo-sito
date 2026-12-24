@@ -10,6 +10,11 @@
   function gc(n){ try{ if(window.goatcounter && window.goatcounter.count) window.goatcounter.count({path:n, title:n, event:true}); }catch(e){} }
   var Q = new URLSearchParams(location.search);
   var haForm = !!$('form[data-booking]');
+  // turno toccato nel calendario (?turno=Mercoledì 19:00–21:00): vale solo se è tra quelli proposti dal modulo della pagina
+  function turnoIn(sel){
+    var t = (Q.get('turno') || '').trim(); if(!t || !sel) return null;
+    return [].slice.call(sel.options).filter(function(o){ return o.value.replace(' · ', ' ').indexOf(t) === 0; })[0] || null;
+  }
   var ICAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
   // ---------- 1. barra in basso su telefono: "Prenota" e "Scrivici" ----------
@@ -62,6 +67,12 @@
       var d = new Date(lun); d.setDate(lun.getDate() + g);
       return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     }
+    // il turno toccato viaggia fino al modulo della pagina del corso: lì è già scelto
+    function conTurno(e){
+      var u = String(e.pag || ''); if(!/\.html/.test(u)) return u;
+      var p = u.split('#'), t = 'turno=' + encodeURIComponent(GIORNI[e.g] + ' ' + e.ora.split('·')[0].trim());
+      return p[0] + (p[0].indexOf('?') < 0 ? '?' : '&') + t + (p[1] ? '#' + p[1] : '');
+    }
     // singola lezione annullata nel Registro
     function annullata(e){
       var iso = iso8(e.g);
@@ -109,7 +120,7 @@
         var ev = corsie(L.filter(function(x){ return x.g === g; }).map(function(x){ return Object.assign({}, x); }));
         h += '<div class="cal-col">' + (ev.length ? '' : '<p class="cal-vuoto">Nessun corso</p>') + ev.map(function(e){
           var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100, no = annullata(e);
-          return '<a class="cal-ev' + (no ? ' annullata' : '') + (ICONE[e.pag] ? ' ic-' + ICONE[e.pag] : '') + '" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (no ? '<small>Annullata</small>' : e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
+          return '<a class="cal-ev' + (no ? ' annullata' : '') + (ICONE[e.pag] ? ' ic-' + ICONE[e.pag] : '') + '" href="' + esc(conTurno(e)) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (no ? '<small>Annullata</small>' : e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
         }).join('') + '</div>';
       });
       h += '</div></div><p class="cal-nota">Tocca un corso per vedere la pagina e prenotare.' + (mob ? ' Scorri i giorni qui sopra.' : '') + '</p>';
@@ -130,11 +141,13 @@
     var cifra = $('.prezzo .cifra'), prezzo = '', sotto = '';
     if(cifra){ var cl = cifra.cloneNode(true), sm = $('small', cl); sotto = sm ? sm.textContent.trim() : ''; if(sm) sm.remove(); prezzo = cl.textContent.replace(/\s+/g, ' ').trim(); }
     var nTurni = $$('.orari .slots span').length;
+    var cs = $('form[data-booking] [name=corso]'), xs = {}, tScelto = (Q.get('turno') || '').trim(); try{ xs = JSON.parse(cs.selectedOptions[0].dataset.x || '{}'); }catch(e){}
+    if(tScelto && !(xs.s || []).some(function(s){ return s.replace(' · ', ' ').indexOf(tScelto) === 0; })) tScelto = '';
     var prova = /prova gratuita/i.test(($('.c-hero') || {}).textContent + ' ' + (($('.prezzo') || {}).textContent || ''));
     var box = el('div', 'c-quick wrap',
       '<div class="cq-i"><span>Per chi</span><b>' + esc(testo('livello') || meta[0] || 'Tutti i livelli') + '</b>' + (/^massimo/i.test(testo('gruppi')) ? '<small>' + esc(testo('gruppi')) + '</small>' : '') + '</div>' +
       (prezzo ? '<div class="cq-i"><span>Quota</span><b>' + esc(prezzo) + '</b>' + (sotto ? '<small>' + esc(sotto) + '</small>' : '') + '</div>' : '') +
-      '<div class="cq-i"><span>Quando</span><b>' + esc(meta[1] || (nTurni ? nTurni + (nTurni === 1 ? ' turno' : ' turni a scelta') : 'Nuove date in arrivo')) + '</b>' + (nTurni ? '<a href="#" data-cq-orari>vedi giorni e orari</a>' : '') + '</div>' +
+      '<div class="cq-i"><span>' + (tScelto ? 'Il tuo turno' : 'Quando') + '</span><b>' + esc(tScelto || meta[1] || (nTurni ? nTurni + (nTurni === 1 ? ' turno' : ' turni a scelta') : 'Nuove date in arrivo')) + '</b>' + (nTurni ? '<a href="#" data-cq-orari>vedi giorni e orari</a>' : '') + '</div>' +
       '<div class="cq-i"><span>Durata</span><b>' + esc(testo('durata lezione') || testo('durata') || '2 ore a lezione') + '</b></div>' +
       '<div class="cq-b">' + (prova ? '<a class="btn" href="#prenota" data-prova data-cq-prova>Prova gratuita</a><a class="btn ghost" href="#prenota">Prenota</a>' : '<a class="btn" href="#prenota">Prenota</a>') + '</div>');
     hero.parentNode.insertBefore(box, hero.nextSibling); document.documentElement.classList.add('ha-cq');
@@ -163,9 +176,12 @@
     var CONC = 'Da concordare con la segreteria';
     var TIPI = {corso:/prenotazione corso/i, prova:/prova/i, ws:/workshop/i, info:/informazioni/i, misura:/personalizzato/i};
     var FR = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
-    if(sLiv && sLiv.options[0].value !== ''){ var nd = document.createElement('option'); nd.value = ''; nd.textContent = 'Non indicato'; sLiv.insertBefore(nd, sLiv.firstChild); sLiv.selectedIndex = 0; }
+    // livello e "come preferisci essere ricontattata/o": nel messaggio solo se la persona li sceglie davvero
+    [sLiv, q('ricontatto')].forEach(function(s){ if(s && s.options[0].value !== ''){ var nd = document.createElement('option'); nd.value = ''; nd.textContent = 'Non indicato'; s.insertBefore(nd, s.firstChild); s.selectedIndex = 0; } });
 
     function dati(o){ try{ return JSON.parse(o.dataset.x || '{}'); }catch(e){ return {}; } }
+    // dopo la scelta del corso: se il turno arriva dal calendario si va subito ai dati ("Cambia" e "Indietro" lo riaprono)
+    function versoQuando(prima){ var o = turnoIn(sOra); if(o) sOra.value = o.value; passi = prima.concat(o ? ['quando', 'dati'] : ['quando']); qui = passi.length - 1; }
     function voci(){ return [].slice.call(sCorso.options).filter(function(o){ return o.value && o.value !== 'Da decidere insieme'; }); }
     function eWs(o){ return o.dataset.reg === 'ws' || /^workshop/i.test(o.value); }
     function eCorso(o){ return !eWs(o) && !/personalizzato|gift card/i.test(o.value); }
@@ -185,12 +201,14 @@
     function titolo(t){ return '<h2 class="sp-t" tabindex="-1">' + t + '</h2>'; }
     function giorni(o){ var G = []; (dati(o).s || []).forEach(function(s){ var g = s.split(' · ')[0].toLowerCase(); if(GIORNI.map(function(x){ return x.toLowerCase(); }).indexOf(g) >= 0 && G.indexOf(g) < 0) G.push(g); }); var t = G.length > 1 ? G.slice(0, -1).join(', ') + ' e ' + G[G.length - 1] : G[0] || ''; return t.charAt(0).toUpperCase() + t.slice(1); }
 
+    function turnoFisso(){ var t = (Q.get('turno') || '').trim(), o = fisso && cerca(fisso); return t && o && (dati(o).s || []).some(function(s){ return s.replace(' · ', ' ').indexOf(t) === 0; }) ? t : ''; }
+
     var VISTE = {
       cosa: function(){
         var h, prova = richiesta('prova');
         if(fisso){
-          var o = cerca(fisso);
-          h = titolo('Cosa vuoi fare?') + (o && !aperto(o) ? '' : scelta('corso', 'Iscrivermi al corso', fisso)) +
+          var o = cerca(fisso), ts = turnoFisso();
+          h = titolo('Cosa vuoi fare?') + (ts ? '<p class="sp-turno">Turno scelto: <b>' + esc(ts) + '</b></p>' : '') + (o && !aperto(o) ? '' : scelta('corso', 'Iscrivermi al corso', fisso)) +
             (prova && o && haProva(o) ? scelta('prova', 'Fare una prova gratuita', 'Se continui, conta come prima lezione') : '') +
             (o && !aperto(o) ? scelta('info', 'Essere avvisata/o quando riparte', 'Al momento non ci sono turni') : scelta('info', 'Chiedere informazioni', 'Ti rispondiamo su WhatsApp')) + scelta('altri', 'Vedere gli altri corsi');
         } else {
@@ -273,7 +291,7 @@
       if(v === 'altro') return avanti(['altro']);
       vuoi(v);
       if(v === 'misura'){ var m = voci().filter(function(o){ return /personalizzato/i.test(o.value); })[0]; mettiCorso(m ? m.value : 'Da decidere insieme'); return avanti(['dati']); }
-      if(fisso){ mettiCorso(fisso); return avanti([v === 'info' ? 'dati' : 'quando']); }
+      if(fisso){ mettiCorso(fisso); if(v === 'info') return avanti(['dati']); versoQuando(passi.slice(0, qui + 1)); return mostra(true); }
       avanti(['corso']);
     }
     corpo.addEventListener('click', function(e){
@@ -304,13 +322,13 @@
     // arrivi diretti: prova gratuita dalle pagine dei corsi, ?prova=1, ?corso=Nome, ?ws=1 e pagina Workshop
     function vaiProva(){
       if(!richiesta('prova')) return; passi = ['cosa']; qui = 0; vuoi('prova');
-      if(fisso){ mettiCorso(fisso); passi.push('quando'); } else passi.push('corso'); qui = 1; mostra(false);
+      if(fisso){ mettiCorso(fisso); versoQuando(passi); } else { passi.push('corso'); qui = 1; } mostra(false);
     }
     window.LCPrenotaProva = vaiProva;
     document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('[data-prova]')) setTimeout(vaiProva, 0); });
     var qc = Q.get('corso');
     if(Q.get('prova') || /prova/.test(location.hash)) vaiProva();
-    else if(!fisso && qc && cerca(qc)){ vuoi(eWs(cerca(qc)) ? 'ws' : 'corso'); mettiCorso(qc); passi = ['cosa', 'corso', tipo === 'ws' ? 'dati' : 'quando']; qui = 2; mostra(false); }
+    else if(!fisso && qc && cerca(qc)){ vuoi(eWs(cerca(qc)) ? 'ws' : 'corso'); mettiCorso(qc); if(tipo === 'ws'){ passi = ['cosa', 'corso', 'dati']; qui = 2; } else versoQuando(['cosa', 'corso']); mostra(false); }
     else if(!fisso && (Q.get('ws') || PAG === 'workshop.html')){ vuoi('ws'); passi = ['cosa', 'corso']; qui = 1; mostra(false); }
     else mostra(false);
 

@@ -89,6 +89,12 @@ for n, t in testi.items():
 for f, v in rotti.items():   # una voce sola per ogni file che manca
     v = list(dict.fromkeys(v))
     err.append(f'{f}: non esiste, ma ci portano {len(v)} pagine ({", ".join(v[:4])}{"…" if len(v) > 4 else ""})' if len(v) > 1 else f'{v[0]}: collegamento a «{f}», che non esiste')
+# ogni workshop in programma deve stare anche nei dati per Google (il 24/12/2026 erano spariti senza che nessuno se ne accorgesse)
+ws = testi.get('workshop.html', '')
+prog = len(re.findall(r'<article class="ws[^>]* data-ws="', ws))
+ev = len(re.findall(r'"@type":\s*"Event"', ws))
+if prog != ev:
+    err.append(f'workshop.html: {prog} workshop in programma ma {ev} nei dati per Google')
 for f, v in versioni.items():
     if len(v) > 1:
         err.append(f'{f}: numero ?v= diverso tra le pagine ({", ".join(f"{k or chr(45)}: {len(x)}" for k, x in v.items())})')

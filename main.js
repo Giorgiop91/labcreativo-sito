@@ -80,11 +80,14 @@
   function labelOf(el){var l=el.closest('label'); if(!l) return el.name; var t=l.childNodes[0]; return (t&&t.nodeType===3?t.textContent:el.name).replace('*','').trim()}
   function riepilogo(f){
     var tipo=(f.querySelector('[name=tipo]')||{}).value||'Richiesta';
+    // nella prenotazione il titolo segue la scelta fatta: prova gratuita, corso, workshop o informazioni
+    var ric=f.hasAttribute('data-booking')&&f.querySelector('[name=richiesta]'); if(ric&&ric.value) tipo=ric.value;
     var righe=['Buongiorno LabCreativo! '+tipo+' dal sito:',''];
     [].forEach.call(f.elements,function(el){
       if(!el.name||el.type==='hidden'||el.name==='website'||el.name==='privacy'||el.type==='submit') return;
       if(el.type==='radio'&&!el.checked) return;
       var v=(el.value||'').trim(); if(!v) return;
+      if(ric&&el===ric) return; // è già nel titolo
       var lab=el.type==='radio'?'Modello cartolina':labelOf(el);
       if(el.name==='importo'){lab='Quota';v='€ '+v;}
       righe.push(lab+': '+v);

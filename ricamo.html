@@ -38,7 +38,7 @@
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
-<link rel="stylesheet" href="style.css?v=20261224d">
+<link rel="stylesheet" href="style.css?v=20261224f">
 </head>
 <body class="pag-corso piana">
 <nav class="nav" id="top">
@@ -117,7 +117,7 @@
   <fieldset><legend>3 · Messaggio</legend>
   <label for="p-ricamo-msg">Note o domande<textarea id="p-ricamo-msg" name="messaggio" rows="3" placeholder="Preferenze, materiali, un progetto che hai in mente…"></textarea></label>
   <label for="p-ricamo-ric">Come preferisci essere ricontattata/o?<select id="p-ricamo-ric" name="ricontatto"><option>WhatsApp</option><option>Telefonata</option><option>Email</option></select></label>
-  <label class="check" for="p-ricamo-privacy"><input type="checkbox" id="p-ricamo-privacy" name="privacy" value="Sì" required> Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento al trattamento dei miei dati per essere ricontattata/o riguardo a questa richiesta.</label></fieldset>
+  <label class="check" for="p-ricamo-privacy"><input type="checkbox" id="p-ricamo-privacy" name="privacy" value="Sì" required><span>Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a> e acconsento al trattamento dei miei dati per essere ricontattata/o riguardo a questa richiesta.</span></label></fieldset>
   <div class="azioni"><button class="btn wa" type="submit" data-via="wa">Invia su WhatsApp ↗</button><button class="btn ghost" type="submit" data-via="mail">Invia via email</button></div>
   <p class="nota">WhatsApp apre la chat con il riepilogo già scritto: premi Invia. Con l'email la richiesta arriva direttamente a info@labcreativo.it. Nessun pagamento online: la prenotazione è valida dopo la conferma del Lab.</p>
   <p class="ok-light" hidden></p>
@@ -171,7 +171,7 @@
 </div>
 <div class="barra" role="group" aria-label="Contatti rapidi">
   <button type="button" class="b-wa" id="waBtn" aria-label="Scrivici su WhatsApp" aria-expanded="false" aria-controls="waBox"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg><span>Scrivici su WhatsApp</span></button>
-  <a class="b-tel" href="contatti.html" aria-label="Contatti e telefono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Contatti</span></a>
+  <a class="b-tel" href="tel:+393881626760" data-gc="clic-chiama" aria-label="Chiama LabCreativo: 388 162 6760"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg><span>Chiama</span></a>
   <a class="b-gift" href="gift-card.html" data-until="2027-01-06" aria-label="Gift Card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8S10.5 3 7.5 4 9 8 12 8zm0 0s1.5-5 4.5-4S15 8 12 8z"/></svg><span>Gift Card</span></a>
 </div>
 <dialog class="mail" id="mailDlg" aria-label="Scrivi a LabCreativo">
@@ -195,7 +195,7 @@
   <div class="ph" id="lbPh"></div>
   <div class="bar"><p id="lbCap"></p><div><button class="nv" id="lbPrev" aria-label="Precedente">←</button><button class="nv" id="lbNext" aria-label="Successiva">→</button><button class="nv" id="lbClose" aria-label="Chiudi">×</button></div></div>
 </dialog>
-<script src="main.js?v=20261222c"></script>
-<script src="ux.js?v=20261224e"></script>
+<script src="main.js?v=20261224f"></script>
+<script src="ux.js?v=20261224f"></script>
 </body>
 </html>

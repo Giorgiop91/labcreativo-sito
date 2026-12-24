@@ -771,7 +771,7 @@ def main():
         """workshop per Google: rifatti ogni notte dagli articoli della pagina e dal Registro"""
         ev = []
         for w in wss:
-            m = re.search(r'<article class="ws[^"]*" id="(ws-[^"]+)" data-ws="' + re.escape(w['id']) + r'".*?</article>', s, re.S)
+            m = re.search(r'<article class="ws[^"]*" id="(ws-[^"]+)"[^>]*? data-ws="' + re.escape(w['id']) + r'".*?</article>', s, re.S)
             if not m:
                 continue
             a = m.group(0)
