@@ -80,6 +80,13 @@
   }
   function rrect(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 
+  // colore della carta: valore centrale di tutta la zona da coprire (un punto solo può cadere su una scritta o sul cuoricino)
+  function carta(x, l, t, w, h){
+    var d = x.getImageData(l, t, w, h).data, c = [[], [], []];
+    for(var i = 0; i < d.length; i += 4 * 397) for(var k = 0; k < 3; k++) c[k].push(d[i + k]);
+    return c.map(function(v){ v.sort(function(p, q){ return p - q; }); return v[v.length >> 1]; });
+  }
+
   // ---------- la cartolina con la dedica ----------
   var DW = 1092, DH = 1464;
   function dedica(p){
@@ -89,7 +96,7 @@
       var x = cv.getContext('2d'), top;
       if(RETRO[m]){
         x.drawImage(base, 0, 0, DW, DH);
-        var px = x.getImageData(DW/2|0, DH*0.40|0, 1, 1).data, bg = 'rgb('+px[0]+','+px[1]+','+px[2]+')';
+        var bg = 'rgb(' + carta(x, DW*0.077|0, DH*0.381|0, DW*0.846|0, DH*0.566|0).join(',') + ')';
         x.fillStyle = bg; x.fillRect(DW*0.077, DH*0.381, DW*0.846, DH*0.566);
         top = DH*0.45;
       } else {

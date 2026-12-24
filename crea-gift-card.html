@@ -39,9 +39,9 @@
 <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/dm-serif-display.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
-<link rel="stylesheet" href="style.css?v=20261223f">
+<link rel="stylesheet" href="style.css?v=20261224a">
 </head>
-<body>
+<body class="pag-crea pag-corta piana">
 <nav class="nav" id="top">
   <div class="wrap">
     <a class="logo" href="index.html" aria-label="LabCreativo, torna alla home"><img src="img/logo-monogramma.png" alt=""><b>LABCREATIVO</b></a>
@@ -58,69 +58,70 @@
 </nav>
 <main>
 <header class="page-head wz-head">
-  <img class="watermark" src="img/logo-monogramma.png" alt="">
   <div class="wrap">
     <nav class="crumbs" aria-label="Percorso"><a href="index.html">Home</a><span>/</span><a href="gift-card.html">Gift Card</a><span>/</span><b>Crea la tua</b></nav>
-    <h1>Crea la tua <em>Gift Card</em></h1>
+    <h1>Crea la Gift Card</h1>
   </div>
 </header>
 <section class="wz">
   <div class="wrap">
     <ol class="wz-prog" aria-label="Passaggi">
-      <li data-p="1"><b>1</b><span>Grafica</span></li><li data-p="2"><b>2</b><span>Regalo</span></li><li data-p="3"><b>3</b><span>Dedica</span></li><li data-p="4"><b>4</b><span>Anteprima</span></li>
+      <li data-p="1"><button type="button"><b>1</b><span>Grafica</span></button></li><li data-p="2"><button type="button"><b>2</b><span>Valore</span></button></li><li data-p="3"><button type="button"><b>3</b><span>Dedica</span></button></li><li data-p="4"><button type="button"><b>4</b><span>Invio</span></button></li>
     </ol>
     <form class="form-light wz-form" id="wz" action="#" novalidate>
 
       <div class="wz-step" data-step="1">
         <h2 class="wz-t">Scegli la grafica</h2>
-        <p class="wz-s">Una cartolina dedicata a un corso, oppure una delle grafiche di Natale.</p>
+        <p class="wz-s">Tocca quella che preferisci per continuare.</p>
         <div class="wz-tabs" role="tablist"><button type="button" data-tab="corsi" aria-selected="true">Dei corsi</button><button type="button" data-tab="natale" aria-selected="false">Di Natale</button></div>
         <div class="gift-grid wz-grid" data-panel="corsi"><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Sartoria e Moda" data-src="img/gift-card/gift-card-corso-sartoria.jpg" data-corso="Sartoria e Moda" required><span class="imgw"><img src="img/gift-card/gift-card-corso-sartoria.jpg" alt="Sartoria e Moda" loading="lazy"></span>Sartoria e Moda</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Cucito base" data-src="img/gift-card/gift-card-corso-cucito.jpg" data-corso="Cucito base" required><span class="imgw"><img src="img/gift-card/gift-card-corso-cucito.jpg" alt="Cucito base" loading="lazy"></span>Cucito base</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Riparazioni sartoriali" data-src="img/gift-card/gift-card-corso-riparazioni.jpg" data-corso="Riparazioni sartoriali" required><span class="imgw"><img src="img/gift-card/gift-card-corso-riparazioni.jpg" alt="Riparazioni sartoriali" loading="lazy"></span>Riparazioni sartoriali</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Uncinetto" data-src="img/gift-card/gift-card-corso-uncinetto.jpg" data-corso="Uncinetto" required><span class="imgw"><img src="img/gift-card/gift-card-corso-uncinetto.jpg" alt="Uncinetto" loading="lazy"></span>Uncinetto</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Amigurumi" data-src="img/gift-card/gift-card-corso-amigurumi.jpg" data-corso="Amigurumi" required><span class="imgw"><img src="img/gift-card/gift-card-corso-amigurumi.jpg" alt="Amigurumi" loading="lazy"></span>Amigurumi</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Acquerello per adulti" data-src="img/gift-card/gift-card-corso-acquerello.jpg" data-corso="Acquerello per adulti" required><span class="imgw"><img src="img/gift-card/gift-card-corso-acquerello.jpg" alt="Acquerello per adulti" loading="lazy"></span>Acquerello per adulti</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Pittura a olio" data-src="img/gift-card/gift-card-corso-pittura.jpg" data-corso="Pittura a olio" required><span class="imgw"><img src="img/gift-card/gift-card-corso-pittura.jpg" alt="Pittura a olio" loading="lazy"></span>Pittura a olio</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Gift Card corso · Ricamo" data-src="img/gift-card/gift-card-corso-ricamo.jpg" data-corso="Ricamo" required><span class="imgw"><img src="img/gift-card/gift-card-corso-ricamo.jpg" alt="Ricamo" loading="lazy"></span>Ricamo</label></div>
         <div class="gift-grid wz-grid" data-panel="natale" hidden><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 1 · Borgogna" data-src="img/gift-card/gift-card-modello-01.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-01.jpg" alt="Modello 1 · Borgogna" loading="lazy"></span>Borgogna</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 2 · Avorio e oro" data-src="img/gift-card/gift-card-modello-02.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-02.jpg" alt="Modello 2 · Avorio e oro" loading="lazy"></span>Avorio e oro</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 3 · Avorio e rubino" data-src="img/gift-card/gift-card-modello-03.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-03.jpg" alt="Modello 3 · Avorio e rubino" loading="lazy"></span>Avorio e rubino</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 4 · Verde bosco" data-src="img/gift-card/gift-card-modello-04.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-04.jpg" alt="Modello 4 · Verde bosco" loading="lazy"></span>Verde bosco</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 5 · Candela" data-src="img/gift-card/gift-card-modello-05.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-05.jpg" alt="Modello 5 · Candela" loading="lazy"></span>Candela</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 6 · Pallina fucsia" data-src="img/gift-card/gift-card-modello-06.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-06.jpg" alt="Modello 6 · Pallina fucsia" loading="lazy"></span>Pallina fucsia</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 7 · Blu notte" data-src="img/gift-card/gift-card-modello-07.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-07.jpg" alt="Modello 7 · Blu notte" loading="lazy"></span>Blu notte</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 8 · Ghirlanda" data-src="img/gift-card/gift-card-modello-08.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-modello-08.jpg" alt="Modello 8 · Ghirlanda" loading="lazy"></span>Ghirlanda</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 9 · Natale marrone" data-src="img/gift-card/gift-card-natalizia-marrone-originale.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-natalizia-marrone-originale.jpg" alt="Modello 9 · Natale marrone" loading="lazy"></span>Natale marrone</label><label class="gift-opt"><input type="radio" name="modello_gift" value="Modello 10 · Natale beige" data-src="img/gift-card/gift-card-natalizia-beige-originale.jpg" required><span class="imgw"><img src="img/gift-card/gift-card-natalizia-beige-originale.jpg" alt="Modello 10 · Natale beige" loading="lazy"></span>Natale beige</label></div>
       </div>
 
       <div class="wz-step" data-step="2" hidden>
-        <h2 class="wz-t">Cosa regali?</h2>
-        <p class="wz-s">Scegli per cosa si potrà usare e il valore della Gift Card.</p>
+        <h2 class="wz-t">Quanto vuoi regalare?</h2>
+        <div class="wz-scelta" data-scelta></div>
         <select id="g-corso" name="corso" data-corso hidden><option data-amts='[25, 85, 100, 210]'>Sartoria e Moda</option><option data-amts='[25, 170]'>Cucito base</option><option data-amts='[170]'>Riparazioni sartoriali</option><option data-amts='[30, 110]'>Uncinetto</option><option data-amts='[30, 110]'>Amigurumi</option><option data-amts='[30, 100, 110]'>Acquerello per adulti</option><option data-amts='[110]'>Pittura a olio</option><option data-amts='[110]'>Ricamo</option><option data-amts='[40, 45, 50]'>Un workshop</option><option data-amts='[]'>Importo libero, da usare per un corso</option></select>
-        <div class="wz-lab">Da usare per</div>
-        <div class="wz-chips" id="wzCorsi" role="radiogroup"></div>
-        <div class="wz-lab">Valore</div>
-        <div class="wz-chips" id="wzImporti" role="radiogroup"></div>
-        <label for="g-imp" id="wzLibero">Importo libero (€)<input id="g-imp" name="importo" type="number" min="10" step="1" inputmode="numeric" placeholder="Es. 50"></label>
+        <div class="wz-lab" id="wzLabCorsi">Da usare per</div>
+        <div class="wz-chips" id="wzCorsi" role="radiogroup" aria-labelledby="wzLabCorsi"></div>
+        <div class="wz-lab" id="wzLabVal">Valore</div>
+        <div class="wz-valori" id="wzImporti" role="radiogroup" aria-labelledby="wzLabVal"></div>
+        <label for="g-imp" id="wzLibero">Importo in euro<input id="g-imp" name="importo" type="number" min="10" step="1" inputmode="numeric" placeholder="Es. 50"></label>
         <p class="nota" id="wzImpNota"></p>
       </div>
 
       <div class="wz-step" data-step="3" hidden>
         <h2 class="wz-t">A chi la regali?</h2>
         <p class="wz-s">I nomi e la dedica compaiono sulla cartolina.</p>
-        <div class="r"><label for="g-a">Per *<input id="g-a" name="destinatario" maxlength="40" autocomplete="off" placeholder="Es. Alice"></label><label for="g-da">Da parte di *<input id="g-da" name="mittente" maxlength="40" autocomplete="name" placeholder="Es. Giorgia"></label></div>
-        <label for="g-ded">Dedica (facoltativa)<textarea id="g-ded" name="dedica" rows="5" maxlength="450" placeholder="Scrivi qualcosa di speciale…"></textarea></label>
+        <div class="r"><label for="g-a">Per chi è?<input id="g-a" name="destinatario" maxlength="40" autocomplete="off" placeholder="Es. Alice"></label><label for="g-da">Da parte di<input id="g-da" name="mittente" maxlength="40" autocomplete="name" placeholder="Es. Giorgia"></label></div>
+        <label for="g-ded"><span>Dedica <small>facoltativa</small></span><textarea id="g-ded" name="dedica" rows="4" maxlength="450" placeholder="Scrivi qualcosa di speciale…"></textarea></label>
         <p class="nota" id="wzConta">0 / 450 caratteri</p>
       </div>
 
       <div class="wz-step" data-step="4" hidden>
-        <h2 class="wz-t">Ecco la tua Gift Card</h2>
-        <p class="wz-s">Controlla l'anteprima. Se va bene, mandaci la richiesta su WhatsApp.</p>
-        <div class="wz-prev"><img id="wzImg" alt="Anteprima della Gift Card" style="width:100%;height:auto;display:block"><span class="wz-load" id="wzLoad">Preparo l'anteprima…</span></div>
-        <a class="wz-busta" id="wzBusta" href="regalo.html" target="_blank" rel="noopener">Vedi come si apre la busta ↗</a>
+        <h2 class="wz-t">Ecco la Gift Card</h2>
+        <p class="wz-s">Se va bene, mandaci la richiesta su WhatsApp. Si paga dopo, con PayPal o bonifico.</p>
+        <div class="wz-prev"><img id="wzImg" alt="Anteprima della Gift Card" width="2311" height="1729"><span class="wz-load" id="wzLoad">Preparo l'anteprima…</span></div>
+        <a class="wz-busta" id="wzBusta" href="regalo.html" target="_blank" rel="noopener">Vedi come si apre la busta</a>
         <dl class="wz-riep" id="wzRiep"></dl>
-        <div class="r"><label for="g-cons">Consegna<select id="g-cons" name="consegna"><option>Digitale, inviata dal Lab</option><option>Ritiro presso LabCreativo</option></select></label><label for="g-tel">Il tuo telefono (facoltativo)<input id="g-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel"></label></div>
-        <div class="wz-info">
-          <b>Come funziona</b>
-          <ol><li>Mandi la richiesta su WhatsApp.</li><li>Paghi con PayPal o bonifico: ti diamo noi i dati.</li><li>Ricevi la Gift Card definitiva con il codice, come immagine e come link con la busta da aprire.</li></ol>
-          <small>Valida 12 mesi, da usare in un'unica soluzione. L'anteprima non è valida come buono.</small>
+        <div class="wz-lab" id="wzLabCons">Consegna</div>
+        <div class="wz-cons" role="radiogroup" aria-labelledby="wzLabCons">
+          <label><input type="radio" name="consegna" value="Digitale, inviata dal Lab" checked><span><b>Digitale</b><small>Immagine e link con la busta da aprire</small></span></label>
+          <label><input type="radio" name="consegna" value="Ritiro presso LabCreativo"><span><b>Ritiro al Lab</b><small>Via Merulana 198, Roma</small></span></label>
         </div>
-        <button class="btn wa wz-send" type="button" id="wzSend">Invia la richiesta su WhatsApp ↗</button>
-        <p class="ok-light" id="wzOk" hidden>Si apre WhatsApp con la richiesta già scritta: premi Invia nella chat. Ti rispondiamo con i dati per il pagamento.</p>
+        <label for="g-tel"><span>Il tuo telefono <small>facoltativo</small></span><input id="g-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <p class="nota">Dopo il pagamento ricevi la Gift Card definitiva con il codice. Valida 12 mesi, da usare in un'unica soluzione. L'anteprima non è valida come buono.</p>
       </div>
 
       <p class="wz-err" id="wzErr" role="alert" hidden></p>
+      <p class="ok-light" id="wzOk" role="status" hidden>Si apre WhatsApp con la richiesta già scritta: premi Invia nella chat. Ti rispondiamo con i dati per il pagamento.</p>
       <div class="wz-nav">
-        <button type="button" class="btn ghost" id="wzBack">← Indietro</button>
-        <button type="button" class="btn" id="wzNext">Avanti →</button>
+        <button type="button" class="btn ghost" id="wzBack">Indietro</button>
+        <button type="button" class="btn" id="wzNext">Avanti</button>
+        <button type="button" class="btn wa" id="wzSend" hidden>Invia su WhatsApp</button>
       </div>
     </form>
+    <p class="wz-aiuto">Hai un dubbio? <a href="https://wa.me/393881626760" target="_blank" rel="noopener">Scrivici su WhatsApp</a></p>
   </div>
 </section>
 </main>
@@ -171,9 +172,9 @@
   <div class="ph" id="lbPh"></div>
   <div class="bar"><p id="lbCap"></p><div><button class="nv" id="lbPrev" aria-label="Precedente">←</button><button class="nv" id="lbNext" aria-label="Successiva">→</button><button class="nv" id="lbClose" aria-label="Chiudi">×</button></div></div>
 </dialog>
-<script src="gift.js?v=20261221a"></script>
+<script src="gift.js?v=20261224a"></script>
 <script src="main.js?v=20261222c"></script>
 <script src="ux.js?v=20261223g"></script>
-<script src="crea-gift.js?v=20261221a"></script>
+<script src="crea-gift.js?v=20261224a"></script>
 </body>
 </html>

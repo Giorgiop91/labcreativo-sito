@@ -1396,3 +1396,135 @@ html[data-ic="fiore"]{--ic-m:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A
 .hm-orari{background:var(--carta);padding-block:44px 40px;scroll-margin-top:60px}
 .hm-orari .wrap>p{margin-top:6px;color:var(--inchiostro)}
 @media (min-width:801px){.hm-orari{padding-block:72px}}
+
+/* ===== 24/12/2026: Gift Card (riquadro in home e pagina) ===== */
+.gc-vent{position:relative;width:88%;max-width:440px;aspect-ratio:44/33;margin-inline:auto}
+.gc-vent img{position:absolute;left:50%;top:6%;width:47%;height:auto;margin-left:-23.5%;border-radius:8px;box-shadow:0 14px 30px -14px rgba(74,35,18,.55);transform-origin:50% 110%;transition:transform .28s cubic-bezier(.23,1,.32,1)}
+.gc-vent img:nth-child(1){transform:rotate(-13deg) translateX(-38%)}
+.gc-vent img:nth-child(2){transform:rotate(12deg) translateX(38%)}
+.hm-gift{overflow:hidden;padding-bottom:0}
+.pag-home .hm-gift .hm-b{margin-top:6px}
+.hm-gift .gc-vent{margin-top:26px;aspect-ratio:44/23}
+.pag-gift h1{font-size:clamp(44px,12vw,92px);line-height:1;color:var(--nero);margin:14px 0 0;text-wrap:balance}
+.pag-gift h2{font-family:var(--f-display);font-weight:400;font-size:clamp(32px,4.4vw,52px);line-height:1.08;margin:0;color:var(--nero);text-wrap:balance}
+.gc-testa{background:var(--rosa);padding-block:22px 34px;overflow:hidden}
+.gc-testa .wrap{display:grid;gap:30px}
+.gc-testa .wrap>*{min-width:0}
+.gc-testa .lead{margin:14px 0 20px;max-width:42ch;font-size:17px;line-height:1.5;color:var(--nero)}
+.gc-val{margin:14px 0 0;font-size:15px;color:var(--nero)}
+.gc-scelta{padding-block:44px 48px}
+.gc-scelta .wrap>p,.gc-natale .wrap>p{margin:8px 0 0;color:var(--inchiostro)}
+.gc-natale{background:var(--carta);padding-block:44px 36px}
+.gc-carte{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}
+.gc-carte a{display:block;color:var(--nero);text-decoration:none;font-weight:700;font-size:16px;line-height:1.3;border-radius:8px;transition:transform .14s cubic-bezier(.23,1,.32,1)}
+.gc-carte a:active{transform:scale(.97)}
+.gc-carte img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 10px 22px -14px rgba(74,35,18,.5)}
+.gc-scelta .gc-carte img{border:1px solid var(--linea)}
+.gc-carte span{display:block;margin-top:10px}
+.gc-natale .gc-carte img{aspect-ratio:373/485;object-fit:cover}
+.gc-natale .hm-link{margin-top:18px}
+.gc-come{padding-block:44px 52px}
+.gc-come ol{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:14px;color:var(--inchiostro);font-size:17px;line-height:1.5}
+.gc-come li b{color:var(--nero)}
+.gc-nota{margin:18px 0 20px;color:var(--inchiostro)}
+@media (min-width:801px){
+  .hm-gift{padding-block:0}
+  .hm-gift .wrap>div:first-child{padding-block:56px}
+  .hm-gift .gc-vent{margin:44px 0 0;align-self:flex-end;flex:none;width:440px}
+  .gc-testa{padding-block:34px 40px}
+  .gc-testa .wrap{grid-template-columns:1.1fr 1fr;align-items:center;gap:48px}
+  .gc-testa .gc-vent{width:100%;max-width:520px}
+  .gc-scelta,.gc-natale,.gc-come{padding-block:72px}
+  .gc-carte{grid-template-columns:repeat(4,1fr);gap:34px 26px;margin-top:30px}
+  .gc-come ol{grid-template-columns:repeat(3,1fr);gap:40px}
+}
+@media (hover:hover) and (pointer:fine){
+  .gc-carte a:hover span{text-decoration:underline;text-underline-offset:4px}
+  .hm-gift:hover .gc-vent img:nth-child(1){transform:rotate(-15deg) translateX(-41%)}
+  .hm-gift:hover .gc-vent img:nth-child(2){transform:rotate(14deg) translateX(41%)}
+}
+@media (prefers-reduced-motion:reduce){.gc-vent img,.gc-carte a{transition:none}.gc-carte a:active{transform:none}.hm-gift:hover .gc-vent img:nth-child(1){transform:rotate(-13deg) translateX(-38%)}.hm-gift:hover .gc-vent img:nth-child(2){transform:rotate(12deg) translateX(38%)}}
+
+/* ===== 24/12/2026: Crea la Gift Card, passaggi piu' semplici ===== */
+.pag-crea .page-head{border:0;background:var(--rosa);padding-block:18px 20px}
+.pag-crea .page-head h1{font-size:clamp(34px,6vw,60px);line-height:1.05;margin-top:8px}
+.pag-crea .page-head .crumbs{display:flex}
+.pag-crea main>section.wz{padding-block:22px 44px}
+.pag-crea .wz-prog{max-width:760px;margin-bottom:24px}
+.pag-crea .wz-prog::before{left:12.5%;right:12.5%;top:21px}
+.pag-crea .wz-prog li{display:block}
+.pag-crea .wz-prog button{width:100%;min-height:44px;padding:6px 0 0;border:0;background:none;display:grid;justify-items:center;gap:4px;font:700 14px var(--f-body);color:var(--inchiostro);cursor:pointer}
+.pag-crea .wz-prog b{width:32px;height:32px}
+.pag-crea .wz-prog li.ora button{color:var(--fucsia)}
+.pag-crea .wz-prog li.fatto b{background:var(--rosa);border-color:var(--rosa);color:var(--fucsia)}
+.pag-crea .wz-form{margin-top:0;gap:18px}
+.pag-crea .wz-step{gap:16px}
+.pag-crea [hidden]{display:none!important}
+.pag-crea .wz-t{color:var(--nero);line-height:1.1;outline:0}
+.pag-crea .wz-s{margin:-6px 0 0;line-height:1.5}
+.pag-crea .form-light label,.pag-crea .wz-lab{font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--nero);margin:0}
+.pag-crea .form-light label small{font-size:14px;font-weight:500;color:var(--inchiostro)}
+.pag-crea .wz-lab{margin-bottom:-6px}
+.pag-crea .form-light input:not([type=radio]),.pag-crea .form-light textarea{border:1.5px solid #B7A797;border-radius:10px;min-height:50px}
+.pag-crea .form-light textarea{resize:vertical;line-height:1.5}
+.pag-crea .form-light [aria-invalid]{border-color:var(--fucsia);background:#FDF3F3}
+.pag-crea .form-light .nota{font-size:14px;line-height:1.5;margin:0}
+.pag-crea .form-light .nota:empty{display:none}
+.pag-crea #wzConta{margin-top:-8px;font-variant-numeric:tabular-nums}
+.pag-crea .wz-err{font-size:15px;font-weight:600}
+.pag-crea :is(.wz-c,.wz-v,.wz-tabs button,.wz-prog button,.wz-riep button,.wz-scelta button,.wz-busta,.btn):focus-visible{outline:3px solid var(--fucsia);outline-offset:2px}
+.pag-crea .wz-tabs{display:grid;grid-template-columns:1fr 1fr;border-radius:12px;margin:0;width:100%;max-width:380px}
+.pag-crea .wz-tabs button{border-radius:9px;min-height:44px}
+.pag-crea .wz-tabs button[aria-selected=true]{background:#fff;color:var(--fucsia);box-shadow:0 1px 4px rgba(74,35,18,.18)}
+.pag-crea .wz-grid{margin:0;gap:20px 14px}
+.pag-crea .wz-grid .gift-opt{font-size:16px;line-height:1.3;transition:transform .14s cubic-bezier(.23,1,.32,1);align-content:start}
+.pag-crea .wz-grid .gift-opt:active{transform:scale(.97)}
+.pag-crea .gift-opt .imgw{border:0;border-radius:8px;box-shadow:0 0 0 1px var(--linea),0 10px 22px -14px rgba(74,35,18,.5);transition:box-shadow .14s ease}
+.pag-crea .gift-opt input:checked+.imgw{transform:none;box-shadow:0 0 0 3px var(--fucsia)}
+.pag-crea .gift-opt input:focus-visible+.imgw{outline:3px solid var(--fucsia);outline-offset:4px}
+.wz-scelta{display:flex;align-items:center;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--linea)}
+.wz-scelta img{width:52px;height:70px;object-fit:cover;object-position:top;border-radius:5px;box-shadow:0 0 0 1px var(--linea)}
+.wz-scelta span{flex:1;font-weight:700;font-size:17px;line-height:1.3}
+.pag-crea .wz-scelta button,.pag-crea .wz-riep button{border:0;background:none;min-height:44px;padding:0 4px;font:700 15px var(--f-body);color:var(--fucsia);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.pag-crea .wz-chips{gap:8px}
+.pag-crea .wz-c{min-height:46px;padding:10px 16px;border:1.5px solid #CDBDAE;border-radius:10px;background:#fff;color:var(--nero);font:600 15px var(--f-body)}
+.wz-valori,.wz-cons{display:grid;gap:10px}
+.wz-v,.pag-crea .wz-cons label{display:flex;align-items:center;gap:16px;width:100%;min-height:62px;padding:10px 18px;border:1.5px solid #CDBDAE;border-radius:12px;background:#fff;color:var(--nero);text-align:left;cursor:pointer;font:500 16px/1.35 var(--f-body);transition:transform .14s cubic-bezier(.23,1,.32,1),border-color .14s ease,background .14s ease}
+.wz-v b{flex:0 0 74px;font-family:var(--f-display);font-weight:400;font-size:25px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wz-v:active,.wz-c:active,.pag-crea .wz-cons label:active{transform:scale(.98)}
+.pag-crea .wz-c[aria-checked=true],.wz-v[aria-checked=true],.pag-crea .wz-cons label:has(:checked){border-color:var(--fucsia);background:#FBEFEE;color:var(--fucsia);box-shadow:inset 0 0 0 1px var(--fucsia)}
+.pag-crea .wz-cons label:has(:focus-visible){outline:3px solid var(--fucsia);outline-offset:2px}
+.pag-crea .wz-cons input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--fucsia)}
+.wz-cons b{display:block;font-size:16px}
+.pag-crea .wz-cons label small{display:block}
+.pag-crea .wz-prev{min-height:0;border-radius:10px}
+.pag-crea .wz-prev img,.pag-crea .wz-prev img:not([src]){display:block;width:100%;height:auto;aspect-ratio:2311/1729}
+.pag-crea .wz-prev img:not([src]){visibility:hidden}
+.pag-crea .wz-busta{display:inline-flex;align-items:center;min-height:44px;margin-top:-8px;text-underline-offset:4px}
+.pag-crea .wz-riep{border:0;border-radius:0;background:none;border-top:1px solid var(--linea)}
+.pag-crea .wz-riep div{grid-template-columns:78px 1fr auto;align-items:center;gap:12px;padding:4px 0;border-top:0;border-bottom:1px solid var(--linea);min-height:52px}
+.pag-crea .wz-riep dt{font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;grid-column:auto}
+.pag-crea .wz-riep dd{font-size:16px;font-weight:600;line-height:1.4;color:var(--nero);grid-column:auto;grid-row:auto;padding-block:8px}
+.pag-crea .wz-nav{gap:10px;background:var(--panna);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--linea);z-index:20}
+.pag-crea .senza-nav .wz-nav{display:none}
+.pag-crea .wz-nav .btn{min-width:0;min-height:52px}
+.pag-crea .wz-nav .btn:not(.ghost){flex:1}
+.wz-aiuto{max-width:760px;margin:18px auto 0;color:var(--inchiostro)}
+.wz-aiuto a{color:var(--fucsia);font-weight:700;text-underline-offset:4px}
+@media (min-width:701px){
+  .pag-crea .page-head{padding-block:26px 28px}
+  .pag-crea .wz-nav{position:static;justify-content:flex-end;border-top:0}
+  .pag-crea .wz-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .pag-crea .wz-prev{max-width:600px}
+  .pag-crea .form-light .r{align-items:start}
+  .pag-crea .wz-nav .btn:not(.ghost){flex:0 1 240px}
+  .wz-valori:not(:empty),.wz-cons{grid-template-columns:1fr 1fr}
+}
+/* mentre si crea la Gift Card, su telefono la barra Prenota/Scrivici lascia il posto ad Avanti */
+@media (max-width:700px){
+  html.ha-barra:has(.pag-crea){--barh:0px}
+  .pag-crea .barra{display:none!important}
+  .pag-crea .wz-nav{margin-inline:calc(var(--gutter)*-1);padding-inline:var(--gutter)}
+}
+@media (hover:hover) and (pointer:fine){.wz-v:hover,.pag-crea .wz-c:hover,.pag-crea .wz-cons label:hover{border-color:var(--fucsia)}.pag-crea .gift-opt:hover .imgw{box-shadow:0 0 0 2px var(--fucsia)}}
+@media (prefers-reduced-motion:reduce){.wz-v,.wz-c,.pag-crea .wz-cons label,.pag-crea .wz-grid .gift-opt{transition:none}.wz-v:active,.wz-c:active,.pag-crea .wz-cons label:active,.pag-crea .wz-grid .gift-opt:active{transform:none}}
