@@ -17,9 +17,16 @@ Workshop: anche i dati per Google (evento, prezzo, posti esauriti) e gli importi
 Corsi chiusi o tolti dal Registro: finiscono in config.json (corsiOff) e spariscono da elenchi, menu e modulo.
 Corsi nuovi senza pagina: scheda in Corsi, home, orario, serali e modulo.
 
-Locandine: hanno orari e prezzi stampati nell'immagine. `data-mostra` dice quali dati contengono, `data-vale` l'impronta
-dei dati con cui erano giuste: se il Registro cambia la locandina si nasconde da sola (nei workshop va una foto del Lab).
-Quando metti una locandina nuova svuota `data-vale=""`: l'impronta si riscrive al primo giro.
+Locandine: senza date, orari e prezzi (deciso da Giorgio il 24/12/2026), cosi' si riusano. Quei dati si leggono nella pagina e vengono
+dal Registro. Fanno eccezione Cucito e Riparazioni, che dicono il numero di lezioni (`data-mostra="lezioni"`): se nel listino cambia,
+la locandina si nasconde. Quando ne metti una nuova con quel dato lascia `data-vale=""`: l'impronta si scrive al primo giro.
+
+Schede dei workshop (`strumenti/schede/*.html`): testo e locandina di ogni workshop, senza date. Se nel Registro si crea una nuova
+edizione con lo stesso nome (es. "Kokedama", "Workshop di ricamo") la pagina la ritrova da sola, con data, orario, durata, quota,
+posti e insegnante dal Registro. La prima riga di ogni scheda dice come riconoscerla: `chiave` (deve esserci nel nome) e `parole`
+(le altre ammesse); con parole in piu' (es. "Ricamo natalizio") esce la scheda semplice. Le modifiche fatte all'articolo in
+workshop.html si salvano da sole nella scheda (serve `data-scheda` nell'articolo). Le schede non in programma compaiono fra le
+locandine dei workshop gia' fatti (segni WS-FATTI).
 
 Non tocca grafica e testi descrittivi (programma, materiali, numero massimo di partecipanti, domande frequenti).
 Rieseguirlo con gli stessi dati non cambia nulla.

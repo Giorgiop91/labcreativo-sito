@@ -11,7 +11,7 @@ Uso: python3 strumenti/aggiorna.py CARTELLA_SITO corsi.json workshop.json sito.j
 Il Registro guida sempre: orari, workshop, prezzi dei workshop e date vengono da li'.
 Stampa le pagine cambiate. Non tocca grafica e testi descrittivi.
 """
-import sys, os, re, json, html, hashlib, urllib.parse, datetime as dt
+import sys, os, re, json, html, hashlib, unicodedata, urllib.parse, datetime as dt
 try:
     from zoneinfo import ZoneInfo
     ROMA = ZoneInfo('Europe/Rome')
@@ -183,6 +183,46 @@ def lezioni_annullate(ch, corsi, oggi):
     return [{'data': x, 'ora': o, 'corso': n} for x, o, n in sorted(out)]
 
 
+# ---------- schede dei workshop (strumenti/schede): testo e locandina senza date ne' prezzi, si riusano a ogni nuova edizione ----------
+GENERICHE = set("""workshop laboratorio corso di del della dei delle con e ed il lo la i gli le un uno una su sul al all allo alla per da in
+uncinetto femminile creativo creativa principianti mano lab labcreativo nuova edizione tua tuo""".split())
+
+
+def leggi_schede(cart):
+    out = {}
+    cs = os.path.join(cart, 'strumenti', 'schede')
+    for f in sorted(os.listdir(cs)) if os.path.isdir(cs) else []:
+        if f.endswith('.html'):
+            t = open(os.path.join(cs, f), encoding='utf-8').read()
+            m = re.match(r'<!-- (\{.*?\}) -->\n(.*)$', t, re.S)
+            if m:
+                out[f[:-5]] = {**json.loads(m.group(1)), 'art': m.group(2).strip()}
+    return out
+
+
+def trova_scheda(nome, schede):
+    """la scheda adatta a un workshop dal suo nome nel Registro; se il nome ha parole in piu' (es. "Ricamo natalizio") nessuna"""
+    p = re.sub(r"[^a-z0-9]+", ' ', ''.join(c for c in unicodedata.normalize('NFD', nome.lower()) if not unicodedata.combining(c))).split()
+    ok = []
+    for k, x in schede.items():
+        ch = re.compile(x['chiave'])
+        resto = [a for a in p if len(a) > 1 and a not in GENERICHE and not ch.match(a) and a not in x.get('parole', '').split()]
+        if x['art'] and any(ch.match(a) for a in p) and not resto:
+            ok.append((len([a for a in p if ch.match(a)]) + (1 if '-' in k else 0), k))
+    return max(ok)[1] if ok else None
+
+
+def senza_date(a, k):
+    """articolo pronto per essere riusato: via data, orario, durata, quota e pulsanti (li rimette aggiorna_articolo)"""
+    a = re.sub(r'<article class="ws(?: rev)?" id="[^"]*"', f'<article class="ws" id="ws-{k}"', a, count=1)
+    a = re.sub(r'data-ws="[^"]*"', 'data-ws=""', a, count=1)
+    a = re.sub(r'data-until="[^"]*"', 'data-until=""', a, count=1)
+    a = re.sub(r'<span class="ws-data">.*?</span>', '<span class="ws-data"></span>', a, count=1, flags=re.S)
+    a = re.sub(r'(<dt>(?:Data|Durata)</dt><dd>).*?(</dd>)', r'\1\2', a, flags=re.S)
+    a = re.sub(r'(<dt>Quota</dt><dd>)\s*\d+(?:[.,]\d+)?\s*€', r'\1', a)
+    return re.sub(r'<div class="ctas">.*?</div>', '<div class="ctas"></div>', a, count=1, flags=re.S)
+
+
 def sostituisci(s, pat, nuovo, flags=re.S):
     return re.sub(pat, lambda m: nuovo, s, flags=flags)
 
@@ -314,8 +354,11 @@ def main():
             m = re.search(r'data-ws="([^"]+)"', a); h = re.search(r'<h3>(.*?)</h3>', a, re.S)
             if m and h:
                 titoli[m.group(1)] = html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip()
+    schede_ws = leggi_schede(cart)
     for w in wss:
-        t = titoli.get(w['id']) or re.sub(r"(\w)' (\w)", r"\1'\2", w['nome']).strip()
+        w['scheda'] = trova_scheda(w['nome'], schede_ws)  # vale solo per i workshop che non sono gia' nella pagina
+        h = re.search(r'<h3>(.*?)</h3>', schede_ws[w['scheda']]['art'], re.S) if w['scheda'] else None
+        t = titoli.get(w['id']) or (html.unescape(h.group(1)).strip() if h else '') or re.sub(r"(\w)' (\w)", r"\1'\2", w['nome']).strip()
         w['titolo'] = t[:1].upper() + t[1:]
 
     def pagina(nome):
@@ -482,16 +525,14 @@ def main():
         l = [w for w in wss if ws_stato(w) != 'Completo'][:5]
         if not l:
             return ''
-        pag = open(pw, encoding='utf-8').read() if os.path.exists(pw) else ''
         date = [d(w['data']) for w in l]
         mesi = {x.month for x in date}
         tit = f"Workshop di {MESI[date[0].month - 1]}" if len(mesi) == 1 else 'I prossimi workshop'
         sotto = 'Il sabato al Lab, un progetto da portare a casa.' if all(x.isoweekday() == 6 for x in date) else 'Poche ore al Lab, un progetto da portare a casa.'
         righe = ''
         for w, x in zip(l, date):
-            m = re.search(r'id="ws-([^"]+)" data-ws="' + re.escape(w['id']) + '"', pag)
             t = re.sub(r'^Workshop (di |del |della )?', '', w['titolo'], flags=re.I).strip()
-            righe += (f'<a class="hm-w" href="workshop.html#ws-{m.group(1) if m else w["id"]}" data-until="{w["data"]}"><b>{x.day}' + (f'<small>{MESI[x.month - 1][:3]}</small>' if len(mesi) > 1 else '')
+            righe += (f'<a class="hm-w" href="workshop.html#ws-{_anc(w)}" data-until="{w["data"]}"><b>{x.day}' + (f'<small>{MESI[x.month - 1][:3]}</small>' if len(mesi) > 1 else '')
                       + f'</b><span>{esc(t[:1].upper() + t[1:])}</span>{FRECCIA}</a>\n')
         return (f'<section class="hm-ws"><div class="wrap"><h2>{tit}</h2><p>{sotto}</p>\n<div class="hm-wl">{righe}</div></div></section>')
 
@@ -553,6 +594,8 @@ def main():
             parti += [f"{x['g']}{x['i']}{x['f']}" for x in attivi.get(nome, [])]
         if 'prezzo' in cosa:
             parti.append(str(q.get('prezzo')) + q.get('n', ''))
+        if 'lezioni' in cosa:
+            parti.append(q.get('n', ''))
         if 'listino' in cosa:
             parti += [f"{v.get('voce')}{v.get('prezzo')}" for v in (listino_reg.get(nome) or {}).get('voci') or []]
         return hashlib.md5('|'.join(parti).encode()).hexdigest()[:10]
@@ -800,10 +843,29 @@ def main():
         if q and w.get('prezzo') not in (None, ''):
             resto = re.sub(r'^\s*\d+(?:[.,]\d+)?\s*€', '', q.group(1))
             dd('Quota', _prezzo(w['prezzo']) + resto)
+        elif q and not re.match(r'\s*\d', q.group(1)):  # scheda riusata e prezzo non ancora scritto nel Registro
+            art = art.replace(q.group(0), '', 1)
         if w.get('insegnante'):
             dd('Con', esc(w['insegnante']))
         art = re.sub(r'<div class="ctas">.*?</div>', lambda m: ws_cta(w), art, count=1, flags=re.S)
         return locandina_ws(art, w)
+
+    def articolo_da_scheda(w):
+        """nuova edizione di un workshop gia' fatto: stesso testo e stessa locandina, date e prezzi dal Registro"""
+        k = w['scheda']
+        a = schede_ws[k]['art'].replace('data-ws=""', f'data-ws="{w["id"]}"', 1)
+        a = a.replace(f'id="ws-{k}"', f'id="ws-{_anc(w)}"', 1)
+        return aggiorna_articolo(a, w)
+
+    def ws_fatti(in_programma):
+        """locandine dei workshop gia' fatti, tranne quelli di nuovo in programma"""
+        h = ''
+        for k, x in schede_ws.items():
+            b = re.search(r'<button class="locandina".*?</button>', x['art'], re.S)
+            t = re.search(r'<h3>(.*?)</h3>', x['art'], re.S)
+            if k not in in_programma and b and t:
+                h += f'<figure data-scheda="{k}">{b.group(0)}<figcaption>{t.group(1)}<small>{esc(x.get("didascalia", ""))}</small></figcaption></figure>'
+        return h
 
     def articolo_nuovo(w, rev):
         x = d(w['data'])
@@ -829,7 +891,16 @@ def main():
             h += f'<a href="#ws-{_anc(w)}" data-until="{w["data"]}"><span>{data_lunga(d(w["data"]))}</span><b>{esc(w["titolo"])}</b></a>'
         return h + '</nav>'
 
+    # indirizzo di ogni workshop nella pagina (#ws-...): quello che ha gia', o quello della scheda se e' libero
     anc = {}
+    if os.path.exists(pw):
+        for t in re.findall(r'<article class="ws[^>]*>', open(pw, encoding='utf-8').read()):
+            m = re.search(r'data-ws="([^"]+)"', t)
+            if m and m.group(1) in {w['id'] for w in wss}:
+                anc[m.group(1)] = re.search(r'id="ws-([^"]+)"', t).group(1)
+    for w in wss:
+        if w['id'] not in anc and w['scheda'] and w['scheda'] not in anc.values():
+            anc[w['id']] = w['scheda']
 
     def _anc(w):
         return anc.get(w['id'], w['id'])
@@ -949,11 +1020,24 @@ def main():
                 if m:
                     per_id[m.group(1)] = a
                     anc[m.group(1)] = re.search(r'id="ws-([^"]+)"', a).group(1)
+            # la scheda di ogni workshop della pagina si salva senza date: cosi' una nuova edizione la ritrova pronta
+            for a in arts:
+                k = re.search(r'data-scheda="([\w-]+)"', a)
+                if k and k.group(1) in schede_ws:
+                    k = k.group(1); n = foto_leggere(senza_date(a, k), cart)
+                    if n != schede_ws[k]['art']:
+                        schede_ws[k]['art'] = n
+                        meta_s = json.dumps({x: v for x, v in schede_ws[k].items() if x != 'art'}, ensure_ascii=False)
+                        open(os.path.join(cart, 'strumenti', 'schede', k + '.html'), 'w', encoding='utf-8').write(f'<!-- {meta_s} -->\n{n}\n')
+                        cambiate.append(f'strumenti/schede/{k}.html')
             nuovi = []
             for i, w in enumerate(wss):
                 rev = i % 2 == 1
                 if w['id'] in per_id:
                     a = aggiorna_articolo(per_id[w['id']], w)
+                    a = re.sub(r'<article class="ws(?: rev)?"', f'<article class="ws{" rev" if rev else ""}"', a, count=1)
+                elif w['scheda']:
+                    a = articolo_da_scheda(w)
                     a = re.sub(r'<article class="ws(?: rev)?"', f'<article class="ws{" rev" if rev else ""}"', a, count=1)
                 else:
                     a = articolo_nuovo(w, rev)
@@ -963,6 +1047,8 @@ def main():
                 s = s[:m.start(1)] + ''.join(nuovi) + s[m.end(1):]
             elif nuovi:
                 s = s.replace('<div class="ws-list"></div>', '<div class="ws-list">' + ''.join(nuovi) + '</div>')
+            in_prog = set(re.findall(r'data-scheda="([\w-]+)"', ''.join(nuovi)))
+            s = re.sub(r'(<!-- WS-FATTI:[^>]*-->).*?(<!-- /WS-FATTI -->)', lambda m: m.group(1) + ws_fatti(in_prog) + m.group(2), s, count=1, flags=re.S)
             s = sostituisci(s, r'<nav class="arrivo ws-nav"[^>]*>.*?</nav>', nav_ws())
             s = eventi(s)
         # home: elenco dei corsi (giorni, prezzo) e prossimi workshop

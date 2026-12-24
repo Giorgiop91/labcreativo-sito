@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 LARGHEZZE = (360, 720, 1100)
 nomi = set()
-for f in glob.glob('*.html') + ['strumenti/aggiorna.py']:
+for f in glob.glob('*.html') + glob.glob('strumenti/schede/*.html') + ['strumenti/aggiorna.py']:
     s = open(f, encoding='utf-8').read()
     nomi |= set(re.findall(r'img/(?:foto|locandine|gift-card)/[\w-]+\.jpg', s))
     nomi |= {f'img/foto/{n}.jpg' for n in re.findall(r"'([a-z]+(?:-[a-z0-9]+)+)'", s)}
