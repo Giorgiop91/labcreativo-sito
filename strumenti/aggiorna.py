@@ -171,6 +171,18 @@ def chiusure(ch, oggi):
     return sorted(out, key=lambda x: (bool(x.get('festa')), x['dal']))
 
 
+def lezioni_annullate(ch, corsi, oggi):
+    """Singole lezioni annullate nel Registro: solo giorno, corso e ora d'inizio (mai il motivo)."""
+    fasce = {f['id']: (k['nome'], f) for k in corsi for f in (k.get('fasce') or []) if f.get('id')}
+    out = set()
+    for a in ch.get('annullate') or []:
+        if not isinstance(a, dict) or a.get('fasciaId') not in fasce or (a.get('data') or '') < oggi.isoformat():
+            continue
+        nome, f = fasce[a['fasciaId']]
+        out.add((a['data'], f.get('inizio') or '', CORSI[nome][2] if nome in CORSI else nome))
+    return [{'data': x, 'ora': o, 'corso': n} for x, o, n in sorted(out)]
+
+
 def sostituisci(s, pat, nuovo, flags=re.S):
     return re.sub(pat, lambda m: nuovo, s, flags=flags)
 
@@ -982,9 +994,13 @@ def main():
     pc = os.path.join(cart, 'config.json')
     fch = os.path.join(os.path.dirname(os.path.abspath(fc)), 'chiusure.json')
     if os.path.exists(fch):
-        cfg['chiusure'] = chiusure(json.load(open(fch, encoding='utf-8')) or {}, oggi)
+        ch = json.load(open(fch, encoding='utf-8')) or {}
+        cfg['chiusure'] = chiusure(ch, oggi)
+        cfg['annullate'] = lezioni_annullate(ch, (json.load(open(fc, encoding='utf-8')) or {}).get('lista') or [], oggi)
     elif os.path.exists(pc):
-        cfg['chiusure'] = json.load(open(pc, encoding='utf-8')).get('chiusure') or []
+        vc = json.load(open(pc, encoding='utf-8'))
+        cfg['chiusure'] = vc.get('chiusure') or []
+        cfg['annullate'] = [a for a in vc.get('annullate') or [] if a.get('data', '') >= oggi.isoformat()]
     nuovo_cfg = json.dumps(cfg, ensure_ascii=False, indent=1, sort_keys=True) + '\n'
     vecchio_cfg = open(pc, encoding='utf-8').read() if os.path.exists(pc) else ''
     if nuovo_cfg != vecchio_cfg:

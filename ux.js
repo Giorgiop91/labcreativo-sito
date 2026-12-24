@@ -56,17 +56,25 @@
     // date della settimana in corso (se non restano lezioni si passa alla prossima)
     var oggi = new Date(), dow = (oggi.getDay() + 6) % 7, lun = new Date(oggi); lun.setDate(oggi.getDate() - dow);
     var sel = 0, scelto = false;
-    var cal = el('div', 'cal'), CHIUSURE = [];
+    var cal = el('div', 'cal'), CHIUSURE = [], ANNULLATE = [];
     // giorni di chiusura del Registro (config.json, aggiornato ogni notte)
-    function chiuso(g){
+    function iso8(g){
       var d = new Date(lun); d.setDate(lun.getDate() + g);
-      var iso = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    }
+    // singola lezione annullata nel Registro
+    function annullata(e){
+      var iso = iso8(e.g);
+      return ANNULLATE.some(function(a){ var o = String(a.ora || '').split(':'); return a.data === iso && a.corso === e.nome && +o[0] * 60 + +o[1] === e.da; });
+    }
+    function chiuso(g){
+      var iso = iso8(g);
       return CHIUSURE.filter(function(c){ return c.dal <= iso && iso <= (c.al || c.dal); })[0] || null;
     }
     // giorno da aprire: oggi, o il primo giorno aperto se per oggi le lezioni sono finite (-1 = nessuno in questa settimana)
     function primo(){
       for(var g = Math.max(dow, 0); g < 6; g++){
-        var l = L.filter(function(x){ return x.g === g; });
+        var l = L.filter(function(x){ return x.g === g && !annullata(x); });
         if(l.length && !chiuso(g) && (g !== dow || l.some(function(x){ return x.da > oggi.getHours() * 60 + oggi.getMinutes(); }))) return g;
       }
       return -1;
@@ -100,8 +108,8 @@
         if(ch){ h += '<div class="cal-col chiuso"><p class="cal-vuoto"><b>Chiuso</b>' + (ch.nome ? esc(ch.nome) : '') + '</p></div>'; return; }
         var ev = corsie(L.filter(function(x){ return x.g === g; }).map(function(x){ return Object.assign({}, x); }));
         h += '<div class="cal-col">' + (ev.length ? '' : '<p class="cal-vuoto">Nessun corso</p>') + ev.map(function(e){
-          var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100;
-          return '<a class="cal-ev' + (ICONE[e.pag] ? ' ic-' + ICONE[e.pag] : '') + '" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
+          var top = (e.da - INI) / (FIN - INI) * 100, alt = (e.a - e.da) / (FIN - INI) * 100, no = annullata(e);
+          return '<a class="cal-ev' + (no ? ' annullata' : '') + (ICONE[e.pag] ? ' ic-' + ICONE[e.pag] : '') + '" href="' + esc(e.pag) + '" style="top:' + top + '%;height:' + alt + '%;left:' + (e.c / e.n * 100) + '%;width:' + (100 / e.n) + '%;--c:' + (COLORI[e.pag] || '#23201D') + '"><b>' + esc(e.nome) + '</b><span>' + esc(e.ora.split('·')[0].trim()) + '</span>' + (no ? '<small>Annullata</small>' : e.nota ? '<small>' + esc(e.nota) + '</small>' : '') + '</a>';
         }).join('') + '</div>';
       });
       h += '</div></div><p class="cal-nota">Tocca un corso per vedere la pagina e prenotare.' + (mob ? ' Scorri i giorni qui sopra.' : '') + '</p>';
@@ -110,7 +118,7 @@
     cal.addEventListener('click', function(e){ var b = e.target.closest('[data-g]'); if(!b) return; scelto = true; sel = +b.dataset.g; disegna(); });
     box.parentNode.insertBefore(cal, box);
     box.classList.add('sett-tab'); disegna();
-    if(window.fetch) fetch('config.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(C){ if(C && C.chiusure && C.chiusure.length){ CHIUSURE = C.chiusure; disegna(); } }).catch(function(){});
+    if(window.fetch) fetch('config.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(C){ if(C && ((C.chiusure || []).length || (C.annullate || []).length)){ CHIUSURE = C.chiusure || []; ANNULLATE = C.annullate || []; disegna(); } }).catch(function(){});
     var mq = window.matchMedia('(max-width:760px)'); if(mq.addEventListener) mq.addEventListener('change', disegna);
   });
 

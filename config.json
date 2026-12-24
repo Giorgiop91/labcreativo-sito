@@ -1,4 +1,31 @@
 {
+ "annullate": [
+  {
+   "corso": "Ricamo",
+   "data": "2026-12-24",
+   "ora": "09:30"
+  },
+  {
+   "corso": "Sartoria",
+   "data": "2026-12-24",
+   "ora": "09:30"
+  },
+  {
+   "corso": "Sartoria",
+   "data": "2026-12-24",
+   "ora": "11:30"
+  },
+  {
+   "corso": "Uncinetto",
+   "data": "2026-12-24",
+   "ora": "11:30"
+  },
+  {
+   "corso": "Sartoria",
+   "data": "2026-12-24",
+   "ora": "18:00"
+  }
+ ],
  "avviso": null,
  "chiusure": [
   {

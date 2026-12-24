@@ -1368,3 +1368,8 @@ footer .f-top>div:first-child a{color:inherit;text-underline-offset:4px;display:
 }
 @media (scripting:enabled) and (max-width:700px){html:not(.ha-barra) .barra{visibility:hidden}}
 @media (scripting:enabled) and (max-width:900px){html:not(.ha-cq) .pag-corso .c-hero{margin-bottom:215px}}
+/* ===== 24/12/2026: singola lezione annullata nel calendario ===== */
+.cal-ev.annullata{background:#EDE7DD padding-box;color:#4A443E;box-shadow:none}
+.cal-ev.annullata b,.cal-ev.annullata span{text-decoration:line-through}
+.cal-ev.annullata small{font-weight:700;opacity:1}
+.cal-ev.annullata::after{border-color:rgba(35,32,29,.28)}
