@@ -138,8 +138,8 @@
   $$('.c-body .prose').forEach(function(p){
     if(p.textContent.length < 700) return;
     p.classList.add('chiusa');
-    var b = el('button', 'leggi', 'Leggi di più ↓'); b.type = 'button';
-    b.addEventListener('click', function(){ var c = p.classList.toggle('chiusa'); b.textContent = c ? 'Leggi di più ↓' : 'Mostra meno ↑'; });
+    var b = el('button', 'leggi', 'Leggi tutto'); b.type = 'button';
+    b.addEventListener('click', function(){ var c = p.classList.toggle('chiusa'); b.textContent = c ? 'Leggi tutto' : 'Mostra meno'; });
     p.parentNode.insertBefore(b, p.nextSibling);
   });
 
@@ -315,7 +315,7 @@
   if(PAG === 'prenota.html') dove = $('#orari');
   else if(hero) dove = $('#locandina') || $('#prenota + section');
   if(dove && PAG !== 'contatti.html'){
-    var faqSec = el('section', 'faq-sec', '<div class="wrap"><span class="eyebrow">Domande frequenti</span><h2 class="h-sec" style="margin-top:14px">Prima di <em>iniziare</em></h2><div class="faq-dove"></div><p class="nota" style="margin-top:16px">Altre domande? <a href="https://wa.me/393881626760" target="_blank" rel="noopener">Scrivici su WhatsApp</a>.</p></div>');
+    var faqSec = el('section', 'faq-sec', '<div class="wrap"><h2 class="h-sec">Domande frequenti</h2><div class="faq-dove"></div><p class="nota" style="margin-top:16px">Altre domande? <a href="https://wa.me/393881626760" target="_blank" rel="noopener">Scrivici su WhatsApp</a>.</p></div>');
     dove.parentNode.insertBefore(faqSec, dove);
     fetch('contatti.html').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
       var d = new DOMParser().parseFromString(t, 'text/html'), faq = d.querySelector('.faq');
@@ -325,9 +325,9 @@
   if(PAG === 'index.html' || PAG === 'prenota.html' || hero){
     fetch('recensioni.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(J){
       if(!J || !J.recensioni || !J.recensioni.length) return;
-      var s = el('section', 'recensioni', '<div class="wrap"><span class="eyebrow">Dicono di noi</span><h2 class="h-sec" style="margin-top:14px">Le recensioni su <em>Google</em></h2><div class="rec-grid">' +
+      var s = el('section', 'recensioni', '<div class="wrap"><h2 class="h-sec">Le recensioni su Google</h2><div class="rec-grid">' +
         J.recensioni.slice(0, 4).map(function(x){ return '<figure><div class="stelle" aria-label="' + (x.stelle || 5) + ' stelle su 5">' + '★★★★★'.slice(0, x.stelle || 5) + '</div><blockquote>' + esc(x.testo) + '</blockquote><figcaption>' + esc(x.nome) + '</figcaption></figure>'; }).join('') +
-        '</div>' + (J.link ? '<a class="btn ghost" style="margin-top:22px" href="' + esc(J.link) + '" target="_blank" rel="noopener">Leggi tutte le recensioni ↗</a>' : '') + '</div>');
+        '</div>' + (J.link ? '<a class="btn ghost" style="margin-top:22px" href="' + esc(J.link) + '" target="_blank" rel="noopener">Leggi tutte le recensioni</a>' : '') + '</div>');
       var prima = $('.faq-sec') || $('.hm-dove') || $('#locandina');
       if(prima) prima.parentNode.insertBefore(s, prima);
     }).catch(function(){});
@@ -349,31 +349,31 @@
   var wsNav = $('nav.ws-nav'), arts = $$('article.ws');
   if(wsNav && arts.length){
     var MESI = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], GG = ['dom','lun','mar','mer','gio','ven','sab'], oggiISO = new Date().toISOString().slice(0, 10);
-    var righe = arts.map(function(a){
-      var iso = a.dataset.until; if(!iso || iso < oggiISO) return '';
+    arts.forEach(function(a){
+      var iso = a.dataset.until; if(!iso || iso < oggiISO) return;
       var d = new Date(iso + 'T12:00:00'), tit = ($('h3', a) || {}).textContent || '';
       var dd = {}; $$('.ws-info > div', a).forEach(function(x){ dd[($('dt', x) || {}).textContent] = ($('dd', x) || {}).textContent; });
       var ore = /(\d{1,2}[:.]\d{2})\s*[–-]\s*(\d{1,2}[:.]\d{2})/.exec(dd['Data'] || '') || /ore\s*(\d{1,2}[:.]\d{2})/.exec(($('.ws-data', a) || {}).textContent || '');
       var quota = dd['Quota'] || (($('.ws-data b', a) || {}).textContent || ''), testo = a.textContent;
       var stato = /Completo/.test(testo) ? 'Completo' : /Ultimi posti/i.test(testo) ? 'Ultimi posti' : '';
       var cta = $('.ctas a.btn', a), href = cta ? cta.getAttribute('href') : '#' + a.id;
-      return '<div class="wc-r"><div class="wc-d"><span>' + GG[d.getDay()] + '</span><b>' + d.getDate() + '</b><span>' + MESI[d.getMonth()] + '</span></div>' +
-        '<div class="wc-t"><h3>' + esc(tit) + '</h3><p>' + esc([ore ? ore[0].replace(/^ore\s*/, 'ore ') : '', dd['Durata'] || '', quota].filter(Boolean).join(' · ')) + '</p>' + (stato ? '<em class="wc-s' + (stato === 'Completo' ? ' pieno' : '') + '">' + stato + '</em>' : '') + '</div>' +
-        '<div class="wc-b">' + (stato === 'Completo' ? '' : '<a class="btn wa" href="' + esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>Iscriviti su WhatsApp</a>') + '<a class="wc-dett" href="#' + a.id + '">Dettagli ↓</a></div></div>';
-    }).join('');
-    if(righe){
-      var wc = el('div', 'wc', righe);
-      wsNav.parentNode.insertBefore(wc, wsNav); wsNav.hidden = true;
-    }
+      var im = $('.ws-loc img', a);
+      a.insertBefore(el('div', 'wc-r' + (im ? '' : ' senza'), '<div class="wc-d"><span>' + GG[d.getDay()] + '</span><b>' + d.getDate() + '</b><span>' + MESI[d.getMonth()] + '</span></div>' +
+        '<div class="wc-t"><h3>' + esc(tit) + '</h3><p>' + esc([ore ? ore[0].replace(/^ore\s*/, 'ore ') : '', dd['Durata'] || ''].filter(Boolean).join(' · ')) + '</p><p class="wc-q">' + esc(quota) + '</p>' + (stato ? '<em class="wc-s' + (stato === 'Completo' ? ' pieno' : '') + '">' + stato + '</em>' : '') + '</div>' +
+        (im ? '<img class="wc-f" src="' + esc(im.getAttribute('src')) + '" alt="" loading="lazy">' : '') +
+        '<div class="wc-b">' + (stato === 'Completo' ? '' : '<a class="btn wa" href="' + esc(href) + '"' + (/^http/.test(href) ? ' target="_blank" rel="noopener"' : '') + '>Iscriviti su WhatsApp</a>') + '</div>'), a.firstChild);
+      a.classList.add('ws-scheda');
+    });
+    wsNav.hidden = true;
   }
 
   // ---------- workshop: schede compatte, i dettagli si aprono al tocco ----------
   arts.forEach(function(a){
     var txt = $('.ws-txt', a), info = $('.ws-info', a); if(!txt || !info) return;
     var b = el('button', 'ws-apri'); b.type = 'button';
-    a._apri = function(si){ a.classList.toggle('chiuso', !si); b.setAttribute('aria-expanded', !!si); b.textContent = si ? 'Chiudi i dettagli' : 'Tutti i dettagli'; };
+    a._apri = function(si){ a.classList.toggle('chiuso', !si); b.setAttribute('aria-expanded', !!si); b.textContent = si ? 'Chiudi' : 'Dettagli'; };
     b.addEventListener('click', function(){ a._apri(a.classList.contains('chiuso')); if(a.classList.contains('chiuso')) a.scrollIntoView({block:'nearest'}); });
-    var ct = $('.ctas', txt); txt.insertBefore(b, ct ? ct.nextSibling : null); a._apri(false);
+    var r = $('.wc-b', a), ct = $('.ctas', txt); if(r) r.appendChild(b); else txt.insertBefore(b, ct ? ct.nextSibling : null); a._apri(false);
   });
   function apriWs(){ var a = /^#ws-/.test(location.hash) && document.getElementById(location.hash.slice(1)); if(a && a._apri){ a._apri(true); a.scrollIntoView(); } }
   if(arts.length){

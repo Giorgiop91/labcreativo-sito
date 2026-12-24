@@ -568,12 +568,12 @@ def main():
             pz = ('<span class=da>da</span> ' if q['da'] else '') + _eur(q['prezzo'])
             s = re.sub(r'<div class="cifra">.*?</div>', lambda m: f'<div class="cifra">{pz}<small>{esc(q["sotto"])}</small></div>', s, count=1, flags=re.S)
             # lezione di prova: compare e sparisce con la voce del listino
-            SP, BT = '<span>Prova gratuita</span>', '<a class="btn" href="#prenota" data-prova style="background:var(--salvia);border-color:var(--salvia);color:var(--nero)">Prenota la prova gratuita</a>'
+            SP, BT = '<span>Prova gratuita</span>', '<a class="btn ghost" href="#prenota" data-prova>Prova gratuita</a>'
             if q['prova']:
                 if SP not in s:
                     s = re.sub(r'(<div class="meta">(?:<span>[^<]*</span>)*)', lambda m: m.group(1) + SP, s, count=1)
                 if BT not in s:
-                    s = s.replace('<div class="ctas"><a class="btn" href="#prenota">Prenota →</a>', '<div class="ctas"><a class="btn" href="#prenota">Prenota →</a>' + BT, 1)
+                    s = s.replace('<div class="ctas"><a class="btn" href="#prenota">Prenota</a>', '<div class="ctas"><a class="btn" href="#prenota">Prenota</a>' + BT, 1)
             else:
                 s = s.replace(SP, '').replace(BT, '').replace(' Prova gratuita. LabCreativo', ' LabCreativo')
             s = re.sub(r'(<(?:div|span) data-se-prova)( hidden)?>', lambda m: m.group(1) + ('' if q['prova'] else ' hidden') + '>', s)
