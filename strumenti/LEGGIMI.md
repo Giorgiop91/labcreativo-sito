@@ -26,3 +26,7 @@ Rieseguirlo con gli stessi dati non cambia nulla.
 
 Modulo di prenotazione: un corso del Registro senza pagina sul sito entra da solo nel modulo con i suoi turni
 (voci `data-reg="corso"`); un corso chiuso o senza orari resta nell'HTML ma `ux.js` non lo propone finché non riapre.
+
+Foto: nelle pagine si vedono versioni leggere in WebP (`img/web`), nella misura giusta per lo schermo; toccandole si apre
+l'originale. Quando aggiungi o sostituisci una foto lancia `python3 strumenti/foto.py` (serve Pillow) e poi `aggiorna.py`,
+che mette da solo le versioni leggere. Una foto senza versione leggera si vede lo stesso, in JPG.

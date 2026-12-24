@@ -41,7 +41,7 @@
   function disegnaScelta(){
     var m = modello(); if(!m) return;
     $$('[data-scelta]').forEach(function(d){
-      d.innerHTML = '<img src="' + esc(m.dataset.src) + '" alt=""><span>' + esc(m.dataset.corso ? 'Corso di ' + m.dataset.corso : m.value.replace(/^Modello \d+ · /, 'Grafica ')) + '</span><button type="button" data-vai="1">Cambia</button>';
+      d.innerHTML = '<img src="' + esc(m.parentNode.querySelector('img').getAttribute('src')) + '" alt=""><span>' + esc(m.dataset.corso ? 'Corso di ' + m.dataset.corso : m.value.replace(/^Modello \d+ · /, 'Grafica ')) + '</span><button type="button" data-vai="1">Cambia</button>';
     });
   }
   function disegnaCorsi(){

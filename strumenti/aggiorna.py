@@ -224,6 +224,43 @@ def applica_mappa(testo, mappa):
         return testo
     return re.sub(r'(\d+(?:,\d+)?) €', lambda m: mappa.get(m.group(0), m.group(0)), testo)
 
+_WEB = {}
+
+
+def foto_leggere(s, cart):
+    """nelle pagine le foto si mostrano in WebP, nella misura giusta (img/web, create da strumenti/foto.py);
+    quelle senza versione leggera restano com'erano. Le originali si aprono toccando la foto (data-img)."""
+    if cart not in _WEB:
+        _WEB[cart] = {}
+        for c in ('foto', 'locandine', 'gift-card'):
+            d = os.path.join(cart, 'img', 'web', c)
+            for f in (os.listdir(d) if os.path.isdir(d) else []):
+                m = re.match(r'(.+)-(\d+)\.webp$', f)
+                if m:
+                    _WEB[cart].setdefault((c, m.group(1)), []).append(int(m.group(2)))
+
+    def img(m):
+        t = m.group(0)
+        k = re.search(r' src="img/(?:web/)?(foto|locandine|gift-card)/([\w-]+?)(?:-(?:640\.jpg|\d+\.webp)|\.jpg)"', t)
+        if not k or 'fetchpriority="high" class="on"' in t:  # la foto in apertura della home ha gia' le sue
+            return t
+        c, n = k.groups()
+        ww = sorted(_WEB[cart].get((c, n), []))
+        if not ww:
+            return t
+        base = f'img/web/{c}/{n}-'
+        src = f' src="{base}{ww[0]}.webp"'
+        piccola = ' width="96"' in t
+        if len(ww) > 1 and not piccola:
+            src += ' srcset="' + ', '.join(f'{base}{w}.webp {w}w' for w in ww) + '"'
+        t = re.sub(r' srcset="[^"]*"', '', t)
+        t = t.replace(re.search(r' src="[^"]*"', t).group(0), src, 1)
+        if len(ww) > 1 and not piccola and ' sizes="' not in t:
+            t = t.replace(src, src + ' sizes="(max-width:700px) 60vw, 33vw"', 1)
+        return t
+    return re.sub(r'<img [^>]*>', img, s)
+
+
 def main():
     cart, fc, fw, fs = sys.argv[1:5]
     oggi = d(sys.argv[5]) if len(sys.argv) > 5 else dt.date.today()
@@ -604,7 +641,7 @@ def main():
                 continue
             a = m.group(0)
             t = re.search(r'<div class="ws-prose"><p>(.*?)</p>', a, re.S)
-            img = re.search(r'<img src="([^"]+)"', a)
+            img = re.search(r'data-img="([^"]+)"', a) or re.search(r'<img src="([^"]+)"', a)
             quando = lambda h: dt.datetime.fromisoformat(f"{w['data']}T{h}:00").replace(tzinfo=ROMA).isoformat()
             e = {'@type': 'Event', 'name': w['titolo'], 'description': html.unescape(re.sub(r'<[^>]+>', '', t.group(1))) if t else w['titolo'],
                  'startDate': quando(w['inizio']) if w.get('inizio') else w['data']}
@@ -920,6 +957,7 @@ def main():
         if f == 'index.html':
             s = re.sub(r'(<!-- HOME-CORSI -->\n).*?(<!-- /HOME-CORSI -->)', lambda m: m.group(1) + home_corsi() + '\n' + m.group(2), s, count=1, flags=re.S)
             s = re.sub(r'(<!-- HOME-WS -->\n).*?(<!-- /HOME-WS -->)', lambda m: m.group(1) + home_ws() + '\n' + m.group(2), s, count=1, flags=re.S)
+        s = foto_leggere(s, cart)
         if s != o:
             open(p, 'w', encoding='utf-8').write(s)
             cambiate.append(f)

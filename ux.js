@@ -42,7 +42,7 @@
   var setTab = $('.settimana table'), TURNI = setTab ? leggiSettimana(setTab) : [];
 
   // ---------- 2. orario settimanale come calendario ----------
-  var COLORI = {'sartoria.html':'#8C1D2E','cucito-base.html':'#B0584F','riparazioni-sartoriali.html':'#6E4A3A','uncinetto-base.html':'#3F6B52','amigurumi.html':'#C27C2C','ricamo.html':'#7A3E6E','acquerello.html':'#2F5F8A','pittura-olio.html':'#4B4A7A'};
+  var COLORI = {'sartoria.html':'#8C1D2E','cucito-base.html':'#B0584F','riparazioni-sartoriali.html':'#6E4A3A','uncinetto-base.html':'#3F6B52','amigurumi.html':'#94570F','ricamo.html':'#7A3E6E','acquerello.html':'#2F5F8A','pittura-olio.html':'#4B4A7A'};
   function min(t){ var m = /(\d{1,2})[:.](\d{2})/.exec(t); return m ? +m[1] * 60 + +m[2] : null; }
   $$('.settimana').forEach(function(box){
     var tab = $('table', box); if(!tab) return;
