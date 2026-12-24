@@ -50,3 +50,10 @@ Modulo di prenotazione: un corso del Registro senza pagina sul sito entra da sol
 Foto: nelle pagine si vedono versioni leggere in WebP (`img/web`), nella misura giusta per lo schermo; toccandole si apre
 l'originale. Quando aggiungi o sostituisci una foto lancia `python3 strumenti/foto.py` (serve Pillow) e poi `aggiorna.py`,
 che mette da solo le versioni leggere. Una foto senza versione leggera si vede lo stesso, in JPG.
+
+`verifica.py` controlla cio' che non dipende dal Registro (codice, collegamenti, foto mancanti, pagine svuotate, orario in home,
+dati per Google, numeri `?v=`): `python3 -I strumenti/verifica.py .`. GitHub lo lancia da solo a ogni pubblicazione
+(`.github/workflows/verifica.yml`): segnala l'errore, non blocca la pubblicazione.
+
+File protetti: chi lavora con Claude Code in questa cartella non puo' modificare a mano `config.json`, `img/web` e le parti di pagina
+tra i segni HOME-CORSI, HOME-WS, SERALI e WS-FATTI (`.claude/hooks/proteggi.py`): li riscrive `aggiorna.py` ogni notte.
