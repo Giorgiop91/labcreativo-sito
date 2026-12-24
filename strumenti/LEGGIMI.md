@@ -24,7 +24,9 @@ la locandina si nasconde. Quando ne metti una nuova con quel dato lascia `data-v
 Schede dei workshop (`strumenti/schede/*.html`): testo e locandina di ogni workshop, senza date. Se nel Registro si crea una nuova
 edizione con lo stesso nome (es. "Kokedama", "Workshop di ricamo") la pagina la ritrova da sola, con data, orario, durata, quota,
 posti e insegnante dal Registro. La prima riga di ogni scheda dice come riconoscerla: `chiave` (deve esserci nel nome) e `parole`
-(le altre ammesse); con parole in piu' (es. "Ricamo natalizio") esce la scheda semplice. Le modifiche fatte all'articolo in
+(le altre ammesse); con parole in piu' (es. "Ricamo natalizio") esce la scheda semplice. Nel Registro si puo' anche scegliere la scheda ("Sul sito" nel modulo del workshop, campo `scheda`): vale prima del nome, che resta
+come titolo; `-` = workshop diverso, scheda semplice. L'elenco che si vede nel Registro sta in `config/sito.schede`
+(`titolo`, `nome`, `chiave`, `parole`): quando si aggiunge o si cambia una scheda qui va aggiornato anche li'. Le modifiche fatte all'articolo in
 workshop.html si salvano da sole nella scheda (serve `data-scheda` nell'articolo). Le schede non in programma compaiono fra le
 locandine dei workshop gia' fatti (segni WS-FATTI).
 

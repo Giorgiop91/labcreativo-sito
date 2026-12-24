@@ -352,13 +352,18 @@ def main():
     if os.path.exists(pw):
         for a in re.findall(r'<article class="ws[^"]*"[^>]*>.*?</article>', open(pw, encoding='utf-8').read(), re.S):
             m = re.search(r'data-ws="([^"]+)"', a); h = re.search(r'<h3>(.*?)</h3>', a, re.S)
-            if m and h:
-                titoli[m.group(1)] = html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip()
+            if m and h and 'data-scheda="' in a and 'data-titolo="registro"' not in a:  # gli altri titoli vengono sempre dal Registro
+                titoli[m.group(1)] = (html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip(), re.search(r'data-scheda="([^"]*)"', a).group(1))
     schede_ws = leggi_schede(cart)
     for w in wss:
-        w['scheda'] = trova_scheda(w['nome'], schede_ws)  # vale solo per i workshop che non sono gia' nella pagina
-        h = re.search(r'<h3>(.*?)</h3>', schede_ws[w['scheda']]['art'], re.S) if w['scheda'] else None
-        t = titoli.get(w['id']) or (html.unescape(h.group(1)).strip() if h else '') or re.sub(r"(\w)' (\w)", r"\1'\2", w['nome']).strip()
+        # scheda scelta nel Registro (campo "scheda"; "-" = workshop diverso, scheda semplice); se manca si riconosce dal nome
+        w['scelta'] = w.get('scheda') if w.get('scheda') == '-' or w.get('scheda') in schede_ws else ''
+        dal_nome = trova_scheda(w['nome'], schede_ws)
+        w['scheda'] = None if w['scelta'] == '-' else w['scelta'] or dal_nome
+        w['titolo_suo'] = bool(w['scheda']) and w['scheda'] != dal_nome  # nome diverso dal solito: sul sito resta il suo
+        h = re.search(r'<h3>(.*?)</h3>', schede_ws[w['scheda']]['art'], re.S) if w['scheda'] and not w['titolo_suo'] else None
+        gia = titoli.get(w['id'])  # titolo gia' in pagina, se la scheda non e' cambiata
+        t = (gia[0] if gia and not w['titolo_suo'] and (not w['scelta'] or gia[1] == w['scheda']) else '') or (html.unescape(h.group(1)).strip() if h else '') or re.sub(r"(\w)' (\w)", r"\1'\2", w['nome']).strip()
         w['titolo'] = t[:1].upper() + t[1:]
 
     def pagina(nome):
@@ -823,7 +828,16 @@ def main():
         pr = f"<b>{_prezzo(w.get('prezzo'))}</b>" if w.get('prezzo') not in (None, '') else ''
         return f'<span class="ws-data">{t}{pr}</span>'
 
+    def rifare(a, w):
+        """l'articolo gia' in pagina non va piu' bene: era una scheda semplice e ora c'e' quella pronta, o nel Registro se n'e' scelta un'altra"""
+        k = re.search(r'data-scheda="([\w-]+)"', a)
+        if not k:
+            return bool(w['scheda']) and '<div class="ws-loc"><img' in a
+        return bool(w['scelta']) and (w['scheda'] != k.group(1) or w['titolo_suo'] != ('data-titolo="registro"' in a))
+
     def aggiorna_articolo(art, w):
+        if 'data-titolo="registro"' in art or 'data-scheda="' not in art:
+            art = re.sub(r'<h3>.*?</h3>', lambda m: f'<h3>{esc(w["titolo"])}</h3>', art, count=1, flags=re.S)
         art = re.sub(r'data-until="[^"]*"', f'data-until="{w["data"]}"', art, count=1)
         art = re.sub(r'<span class="ws-data">.*?</span>', lambda m: ws_data_span(w), art, count=1, flags=re.S)
 
@@ -855,6 +869,8 @@ def main():
         k = w['scheda']
         a = schede_ws[k]['art'].replace('data-ws=""', f'data-ws="{w["id"]}"', 1)
         a = a.replace(f'id="ws-{k}"', f'id="ws-{_anc(w)}"', 1)
+        if w['titolo_suo']:
+            a = a.replace(f' data-scheda="{k}"', f' data-scheda="{k}" data-titolo="registro"', 1)
         return aggiorna_articolo(a, w)
 
     def ws_fatti(in_programma):
@@ -1024,7 +1040,11 @@ def main():
             for a in arts:
                 k = re.search(r'data-scheda="([\w-]+)"', a)
                 if k and k.group(1) in schede_ws:
-                    k = k.group(1); n = foto_leggere(senza_date(a, k), cart)
+                    k = k.group(1)
+                    if 'data-titolo="registro"' in a:  # il titolo di questa edizione non cambia quello della scheda
+                        h = re.search(r'<h3>.*?</h3>', schede_ws[k]['art'], re.S).group(0)
+                        a = re.sub(r'<h3>.*?</h3>', lambda m: h, a.replace(' data-titolo="registro"', '', 1), count=1, flags=re.S)
+                    n = foto_leggere(senza_date(a, k), cart)
                     if n != schede_ws[k]['art']:
                         schede_ws[k]['art'] = n
                         meta_s = json.dumps({x: v for x, v in schede_ws[k].items() if x != 'art'}, ensure_ascii=False)
@@ -1033,7 +1053,7 @@ def main():
             nuovi = []
             for i, w in enumerate(wss):
                 rev = i % 2 == 1
-                if w['id'] in per_id:
+                if w['id'] in per_id and not rifare(per_id[w['id']], w):
                     a = aggiorna_articolo(per_id[w['id']], w)
                     a = re.sub(r'<article class="ws(?: rev)?"', f'<article class="ws{" rev" if rev else ""}"', a, count=1)
                 elif w['scheda']:
