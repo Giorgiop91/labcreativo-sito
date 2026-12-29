@@ -59,7 +59,7 @@
         setTimeout(ok, 4000);
       });
       fonti = css.then(function(){
-        return Promise.all(['64px "Great Vibes"','italic 500 40px "Cormorant Garamond"','italic 700 40px "Cormorant Garamond"','600 40px Montserrat','500 40px Montserrat']
+        return Promise.all(['64px "Great Vibes"','italic 500 40px "Cormorant Garamond"','italic 700 40px "Cormorant Garamond"','600 40px Montserrat','500 40px Montserrat','600 40px Caveat']
           .map(function(f){ return document.fonts ? document.fonts.load(f) : 0; }));
       }).catch(function(){});
     }
@@ -144,6 +144,45 @@
     });
   }
 
+  // ---------- righe da compilare stampate sul fronte (Per, Da parte di, Valore…) ----------
+  // Coordinate nell'immagine originale, larga "l": [dato, inizio, fine, altezza della riga]. a = per, d = da parte di, i = valore, c = corso, s = scadenza.
+  // Ogni cartolina nuova va messa qui: in FRONTE se ha righe vuote, in SENZA_RIGHE se non ne ha (strumenti/verifica.py lo controlla).
+  var F_CORSO = {l:700, col:'#8A1C28', dim:31, su:5, r:[['a',123,620,751],['d',191,620,783],['i',153,334,815],['s',502,624,815]]};   // tutte le gift-card-corso-*
+  var FRONTE = {
+    'gift-card-modello-05.jpg':{l:776, col:'#FFFFFF', dim:42, su:11, r:[['a',112,453,235],['d',158,453,308],['c',161,453,388],['s',338,462,490]]},
+    'gift-card-modello-06.jpg':{l:776, col:'#46282A', dim:42, su:11, r:[['a',390,736,254],['d',441,736,332],['c',445,736,407],['s',626,742,490]]},
+    'gift-card-modello-07.jpg':{l:776, col:'#FBF1DC', dim:42, su:11, r:[['a',124,666,652],['d',175,666,731],['c',179,666,805],['s',360,630,888]]},
+    'gift-card-modello-08.jpg':{l:776, col:'#46282A', dim:42, su:11, r:[['a',135,509,563],['d',185,498,642],['c',191,498,720],['s',373,502,797]]}
+  };
+  var SENZA_RIGHE = ['gift-card-modello-01.jpg','gift-card-modello-02.jpg','gift-card-modello-03.jpg','gift-card-modello-04.jpg','gift-card-natalizia-marrone-originale.jpg','gift-card-natalizia-beige-originale.jpg'];
+  function righe(m){ return FRONTE[m] || (/^gift-card-corso-/.test(m||'') ? F_CORSO : null); }
+  // im = immagine del fronte, m = bordino tolto, x0 y0 w h = dove è disegnata
+  function compila(x, p, im, m, x0, y0, w, h){
+    var f = righe(p.m); if(!f){ if(p.m && SENZA_RIGHE.indexOf(p.m) < 0 && window.console) console.warn('Cartolina senza righe definite: ' + p.m); return; }
+    var k = im.width / f.l, sx = w / (im.width - 2*m), sy = h / (im.height - 2*m), c = (p.c||'').trim();
+    var testo = {a:(p.a||'').trim() || 'te', d:(p.d||'').trim() || 'chi ti vuole bene', i:Number(p.i) ? eur(p.i) : '',
+      c:!c || /importo libero/i.test(c) ? 'a scelta' : c, s:p.s ? dataIt(p.s) : p.k ? 'senza scadenza' : ''};   // nell'anteprima la data non c'è ancora
+    x.save(); x.fillStyle = f.col; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    f.r.forEach(function(r){
+      var t = testo[r[0]], max = (r[2] - r[1]) * k * sx, dim = Math.round(f.dim * k * sy); if(!t) return;
+      x.font = '600 ' + dim + 'px Caveat';
+      while(dim > 16 && x.measureText(t).width > max){ dim--; x.font = '600 ' + dim + 'px Caveat'; }
+      x.fillText(t, x0 + (r[1]*k - m) * sx, y0 + ((r[3] - f.su)*k - m) * sy, max);
+    });
+    x.restore();
+  }
+
+  // solo il fronte, con le righe compilate (pagina regalo con la busta)
+  function fronte(p){
+    var m = p.m || 'gift-card-modello-03.jpg';
+    if(!righe(m)) return Promise.resolve(BASE + m);
+    return Promise.all([img(BASE + m), font()]).then(function(r){
+      var im = r[0], cv = document.createElement('canvas'); cv.width = im.width * 2; cv.height = im.height * 2;
+      var x = cv.getContext('2d'); x.drawImage(im, 0, 0, cv.width, cv.height); compila(x, p, im, 0, 0, 0, cv.width, cv.height);
+      return cv.toDataURL('image/jpeg', .92);
+    }).catch(function(){ return BASE + m; });
+  }
+
   // ---------- fronte + dedica affiancati, con la riga del valore ----------
   function cartolina(p, opz){
     opz = opz || {};
@@ -158,10 +197,11 @@
         rrect(x, c[0], pad, c[1], H, 40); x.fillStyle = '#fff'; x.fill(); x.restore();
         x.save(); rrect(x, c[0], pad, c[1], H, 40); x.clip();
         var im = c[2], m = im === f ? Math.round(im.width * 0.03) : 0;   // il fronte ha un bordino bianco: lo togliamo
-        x.drawImage(im, m, m, im.width - 2*m, im.height - 2*m, c[0], pad, c[1], H); x.restore();
+        x.drawImage(im, m, m, im.width - 2*m, im.height - 2*m, c[0], pad, c[1], H); if(im === f) compila(x, p, im, m, c[0], pad, c[1], H); x.restore();
       });
-      x.textAlign = 'center'; x.fillStyle = '#FAF0E2'; x.font = '600 44px Montserrat';
-      var t = riga(p); while(x.measureText(t).width > W - 80){ x.font = '600 ' + (parseInt(x.font)-2) + 'px Montserrat'; }
+      x.textAlign = 'center'; x.fillStyle = '#FAF0E2';
+      var t = riga(p), dim = 44; x.font = '600 44px Montserrat';
+      while(dim > 18 && x.measureText(t).width > W - 80){ dim -= 2; x.font = '600 ' + dim + 'px Montserrat'; }   // prima leggeva 600 al posto di 44 e non finiva mai
       x.fillText(t, W/2, pad + H + 100);
       x.fillStyle = '#D6B270'; x.font = '500 36px Montserrat';
       x.fillText('LabCreativo · Via Merulana 198, Roma · 388 162 6760', W/2, pad + H + 175);
@@ -175,5 +215,5 @@
     });
   }
 
-  window.LCGift = {enc:enc, dec:dec, cartolina:cartolina, dedica:dedica, riga:riga, perCosa:perCosa, eur:eur, dataIt:dataIt, img:function(m){ return BASE + m; }};
+  window.LCGift = {enc:enc, dec:dec, cartolina:cartolina, dedica:dedica, fronte:fronte, riga:riga, perCosa:perCosa, eur:eur, dataIt:dataIt, img:function(m){ return BASE + m; }};
 })();

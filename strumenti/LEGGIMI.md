@@ -55,7 +55,7 @@ l'originale. Quando aggiungi o sostituisci una foto lancia `python3 strumenti/fo
 che mette da solo le versioni leggere. Una foto senza versione leggera si vede lo stesso, in JPG.
 
 `verifica.py` controlla cio' che non dipende dal Registro (codice, collegamenti, foto mancanti, pagine svuotate, orario in home,
-dati per Google, numeri `?v=`): `python3 -I strumenti/verifica.py .`. GitHub lo lancia da solo a ogni pubblicazione
+dati per Google, numeri `?v=`, cartoline Gift Card con righe da compilare): `python3 -I strumenti/verifica.py .`. GitHub lo lancia da solo a ogni pubblicazione
 (`.github/workflows/verifica.yml`): segnala l'errore, non blocca la pubblicazione. Ogni notte l'esito
 va anche nel Registro (`config/sito.verifica`), in Report -> Promozione -> Sito web.
 

@@ -105,7 +105,7 @@ h1 em{font-family:"Great Vibes",cursive;font-style:normal;color:var(--oro);font-
 
 <p class="foot">LabCreativo · Via Merulana 198, Roma · Metro A Vittorio Emanuele<br>WhatsApp 388 162 6760 · <a href="corsi.html">Scopri i corsi</a></p>
 
-<script src="gift.js?v=20261224a"></script>
+<script src="gift.js?v=20261229a"></script>
 <script>
 (function(){
   var q = new URLSearchParams(location.search), G = window.LCGift;
@@ -124,7 +124,7 @@ h1 em{font-family:"Great Vibes",cursive;font-style:normal;color:var(--oro);font-
 
   var fronte = document.getElementById('fronte'), card = document.getElementById('card');
   fronte.onload = function(){ card.style.aspectRatio = fronte.naturalWidth + '/' + fronte.naturalHeight; };
-  fronte.src = G.img(p.m || 'gift-card-modello-03.jpg');
+  G.fronte(p).then(function(u){ fronte.src = u; });
   G.dedica(p).then(function(cv){
     if(anteprima){ var x = cv.getContext('2d'); x.save(); x.translate(cv.width/2, cv.height/2); x.rotate(-Math.PI/7); x.font = '600 110px Montserrat, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(140,29,46,.18)'; x.fillText('ANTEPRIMA', 0, 0); x.restore(); }
     document.getElementById('retro').appendChild(cv);

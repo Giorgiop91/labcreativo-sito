@@ -112,6 +112,12 @@ for u in re.findall(r'<loc>([^<]+)</loc>', open(os.path.join(R, 'sitemap.xml'), 
     elif re.search(r'name="robots" content="[^"]*noindex', testi[n]):
         err.append(f'sitemap.xml: {n} e\' nascosta a Google')
 
+# ogni cartolina deve dire a gift.js se ha righe da compilare (il 29/12/2026 le Gift Card dei corsi uscivano con Per, Valore… vuoti)
+gj = open(os.path.join(R, 'gift.js'), encoding='utf-8').read() if os.path.exists(os.path.join(R, 'gift.js')) else ''
+for m in sorted(set(re.findall(r'data-src="img/gift-card/([^"]+)"', testi.get('crea-gift-card.html', '')))):
+    if not m.startswith('gift-card-corso-') and not re.search(r"'%s'(?::\{l:|[,\]])" % re.escape(m), gj[gj.find('var FRONTE'):gj.find('function righe')]):
+        err.append(f'crea-gift-card.html: la cartolina «{m}» non è in FRONTE né in SENZA_RIGHE di gift.js: le sue righe resterebbero vuote')
+
 if shutil.which('node'):
     for f in sorted(glob.glob(os.path.join(R, '*.js'))):
         r = subprocess.run(['node', '--check', f], capture_output=True, text=True)
