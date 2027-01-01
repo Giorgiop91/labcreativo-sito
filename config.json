@@ -79,6 +79,84 @@
    "dal": "2027-12-26",
    "festa": true,
    "nome": "Santo Stefano"
+  },
+  {
+   "al": "2028-01-01",
+   "dal": "2028-01-01",
+   "festa": true,
+   "nome": "Capodanno"
+  },
+  {
+   "al": "2028-01-06",
+   "dal": "2028-01-06",
+   "festa": true,
+   "nome": "Epifania"
+  },
+  {
+   "al": "2028-04-16",
+   "dal": "2028-04-16",
+   "festa": true,
+   "nome": "Pasqua"
+  },
+  {
+   "al": "2028-04-17",
+   "dal": "2028-04-17",
+   "festa": true,
+   "nome": "Lunedì dell’Angelo"
+  },
+  {
+   "al": "2028-04-25",
+   "dal": "2028-04-25",
+   "festa": true,
+   "nome": "Festa della Liberazione"
+  },
+  {
+   "al": "2028-05-01",
+   "dal": "2028-05-01",
+   "festa": true,
+   "nome": "Festa del Lavoro"
+  },
+  {
+   "al": "2028-06-02",
+   "dal": "2028-06-02",
+   "festa": true,
+   "nome": "Festa della Repubblica"
+  },
+  {
+   "al": "2028-06-29",
+   "dal": "2028-06-29",
+   "festa": true,
+   "nome": "Santi Pietro e Paolo"
+  },
+  {
+   "al": "2028-08-15",
+   "dal": "2028-08-15",
+   "festa": true,
+   "nome": "Ferragosto"
+  },
+  {
+   "al": "2028-11-01",
+   "dal": "2028-11-01",
+   "festa": true,
+   "nome": "Ognissanti"
+  },
+  {
+   "al": "2028-12-08",
+   "dal": "2028-12-08",
+   "festa": true,
+   "nome": "Immacolata"
+  },
+  {
+   "al": "2028-12-25",
+   "dal": "2028-12-25",
+   "festa": true,
+   "nome": "Natale"
+  },
+  {
+   "al": "2028-12-26",
+   "dal": "2028-12-26",
+   "festa": true,
+   "nome": "Santo Stefano"
   }
  ],
  "corsiOff": [],
