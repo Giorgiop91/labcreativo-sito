@@ -3,12 +3,6 @@
  "avviso": null,
  "chiusure": [
   {
-   "al": "2027-01-01",
-   "dal": "2027-01-01",
-   "festa": true,
-   "nome": "Capodanno"
-  },
-  {
    "al": "2027-01-06",
    "dal": "2027-01-06",
    "festa": true,
